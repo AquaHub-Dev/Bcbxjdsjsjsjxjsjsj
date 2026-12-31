@@ -2820,6 +2820,19 @@ end
 local danger = Sail.DodgePoint(root.Position)
 if danger then
 Sail.Status = "Steering around a sea enemy"
+if os.clock() - (Sail.DodgedAt or 0) > 40 then
+Sail.DodgeStart = os.clock()
+end
+Sail.DodgedAt = os.clock()
+if os.clock() - Sail.DodgeStart > 15 and #route > 1 then
+Sail.DodgeStart = os.clock()
+leg = leg % #route + 1
+end
+local ahead = Sail.InBounds(route[math.min(leg, #route)]) - flat(root.Position)
+local out = flat(danger) - flat(root.Position)
+if ahead.Magnitude > 1 and out.Magnitude > 1 and ahead.Unit:Dot(out.Unit) > -0.7 then
+danger = flat(root.Position) + (out.Unit + ahead.Unit * 0.8).Unit * 1500
+end
 VoidRuntime.Helm.Go(boat, Sail.InBounds(danger))
 return true
 end
