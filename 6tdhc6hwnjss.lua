@@ -26915,11 +26915,11 @@ local reach = (Glide.Speed or SPEED) * math.min(step, 0.1)
 local spot = gap.Magnitude > reach and root.Position + gap.Unit * reach or way
 if Glide.Route then
 groundFilter.FilterDescendantsInstances = { plr.Character, workspace.Enemies, workspace.Characters }
-local above = workspace:Raycast(root.Position, Vector3.new(0, 34, 0), groundFilter)
-local lift = above and math.max(above.Distance - 2, 0) or 34
+local above = workspace:Raycast(root.Position, Vector3.new(0, 60, 0), groundFilter)
+local lift = above and math.max(above.Distance - 2, 0) or 60
 local ground = workspace:Raycast(Vector3.new(spot.X, root.Position.Y + lift, spot.Z), Vector3.new(0, -lift - 40, 0), groundFilter)
-if ground and ground.Normal.Y > 0.3 and spot.Y < ground.Position.Y + 6 then
-spot = Vector3.new(spot.X, math.min(ground.Position.Y + 6, root.Position.Y + math.max(reach * 2, 2)), spot.Z)
+if ground and ground.Normal.Y > 0.3 and spot.Y < ground.Position.Y + 7 then
+spot = Vector3.new(spot.X, math.min(ground.Position.Y + 7, root.Position.Y + math.max(reach * 2, 2)), spot.Z)
 end
 end
 root.CFrame = CFrame.new(spot) * root.CFrame.Rotation
