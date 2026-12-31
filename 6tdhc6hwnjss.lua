@@ -3752,10 +3752,22 @@ local price = 1 + (Map.blocked[a.key .. "|" .. b.key] or 0)
 if a.level == b.level and throughGate(a, b) then
 price = price + Map.CLOSED
 end
+if b.loaded and b.hole == nil then
+b.hole = workspace:Raycast(Map.centre(b, 40), Vector3.new(0, -110, 0), filter) == nil
+end
+if b.hole then
+price = price + 60
+end
 if a.level ~= b.level then
 price = price + 5
-elseif a.section ~= b.section and a.loaded and b.loaded then
-local wall, door = walled(a, b)
+elseif a.section ~= b.section and (a.loaded and b.loaded or Map.walls[a.key < b.key and a.key .. "|" .. b.key or b.key .. "|" .. a.key]) then
+local wall, door
+if a.loaded and b.loaded then
+wall, door = walled(a, b)
+else
+local seen = Map.walls[a.key < b.key and a.key .. "|" .. b.key or b.key .. "|" .. a.key]
+wall, door = seen.hit, seen.door
+end
 price = price + (door and Map.CLOSED or wall and 1000 or 0)
 end
 return price
@@ -3792,12 +3804,37 @@ end
 end
 end
 local plan, leg = {}, {}
+local lastFrom, lastAt
+local function clearTo(from, to)
+local way = to - from
+if flat(way).Magnitude < 1 then
+return true
+end
+local side = flat(way).Unit:Cross(Vector3.yAxis) * 6
+for _, shift in ipairs({ Vector3.zero, side, -side }) do
+if workspace:Raycast(from + shift, way, filter) then
+return false
+end
+end
+for _, part in ipairs({ 0.35, 0.7 }) do
+if not workspace:Raycast(from + way * part + Vector3.new(0, 4, 0), Vector3.new(0, -90, 0), filter) then
+return false
+end
+end
+return true
+end
 function Map.route(from, goal)
 if not origin then
 return goal
 end
 local here, inside = Map.at(from)
 local target = Map.at(goal)
+if lastFrom and os.clock() - lastAt < 0.5 and (from - lastFrom).Magnitude > 28 and leg.from and leg.to then
+local key = leg.from.key .. "|" .. leg.to.key
+Map.blocked[key] = (Map.blocked[key] or 0) + 200
+plan, leg = {}, {}
+end
+lastFrom, lastAt = from, os.clock()
 if not here or not target or here == target or (goal - from).Magnitude < size * 0.26 then
 return goal
 elseif here.kind == "Arena" and target.kind == "Arena" then
@@ -3808,10 +3845,33 @@ end
 if plan.from ~= here or plan.to ~= target or os.clock() - plan.at > 1 then
 local _, before = Map.flood(here)
 local cell = target
+local path = { cell }
 while cell and before[cell.key] and before[cell.key] ~= here do
 cell = before[cell.key]
+table.insert(path, 1, cell)
 end
 plan = { from = here, to = target, at = os.clock(), next = cell and before[cell.key] == here and cell or nil }
+if plan.next then
+for index = math.min(#path, 7), 2, -1 do
+local far = path[index]
+if far.level == here.level and far.loaded and clearTo(from, Map.centre(far)) then
+plan.far = Map.centre(far)
+break
+end
+end
+end
+end
+if plan.far and plan.next then
+if leg.from ~= here or leg.to ~= plan.next then
+leg = { from = here, to = plan.next, best = flat(plan.far - from).Magnitude, at = os.clock() }
+elseif os.clock() - leg.at < 3 then
+return plan.far
+else
+plan.far = nil
+end
+if plan.far then
+return plan.far
+end
 end
 local following = plan.next
 if not following then
@@ -3886,6 +3946,7 @@ local map, visited = newLairMap(), {}
 local mapOf
 local askedAt, healedFor = 0, 0
 local stage, cleared
+local searching, searchCell
 local function isOn()
 return _G.SeaDungeon and VoidRuntime.Active ~= false and not Sail.Paused and inside()
 end
@@ -4030,8 +4091,13 @@ local enemy, distance
 if fighting then
 enemy, distance = nearestEnemy(snapshot, price)
 end
-local cell = view.phase == "Keys" and (needed > 0 or _G.LairClear) and (not enemy or distance > map.size() * 2) and nextCell(price)
+local cell = searching and map.cells[searching] == searchCell and searchCell
+if not cell or visited[searching] or cell.explored or not price[searching] or price[searching] >= 1000 or view.phase ~= "Keys" then
+cell, searching, searchCell = nil, nil, nil
+end
+cell = view.phase == "Keys" and (needed > 0 or _G.LairClear) and (not enemy or distance > map.size() * 2) and (cell or nextCell(price)) or nil
 if cell and (not enemy or price[cell.key] * map.size() <= distance) then
+searching, searchCell = cell.key, cell
 say("looking through the rooms")
 Glide.Fly(map.centre(cell), function()
 local near = rootPart()
