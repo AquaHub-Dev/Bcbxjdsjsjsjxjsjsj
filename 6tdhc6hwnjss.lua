@@ -2702,6 +2702,15 @@ end
 end
 return best, kind, flag
 end
+function Sail.LeftAloneShips()
+local ships = {}
+for _, model in ipairs(enemyShips()) do
+if shipHealth(model).Value > 0 and ((Sail.SkipRaids and raidShips[model]) or not _G[shipFlag(model)]) then
+table.insert(ships, model)
+end
+end
+return ships
+end
 function Sail.Board()
 local root, humanoid = me()
 if not root then
@@ -2799,6 +2808,13 @@ if away.Magnitude < range then
 push = push + (away.Magnitude > 1 and away.Unit or Vector3.xAxis) * (1 - away.Magnitude / range)
 end
 end
+end
+end
+for _, model in ipairs(Sail.LeftAloneShips()) do
+local part = Sail.AimPart(model)
+local away = part and flat(position) - flat(part.Position)
+if away and away.Magnitude < 1400 then
+push = push + (away.Magnitude > 1 and away.Unit or Vector3.xAxis) * (1 - away.Magnitude / 1400)
 end
 end
 return push.Magnitude > 0 and position + push.Unit * 1500 or nil
