@@ -26508,14 +26508,17 @@ root.AssemblyLinearVelocity = seat.AssemblyLinearVelocity
 end)
 task.wait(1.2)
 local hammer, why
-for _ = 1, 4 do
-hammer = hammerOf(plr.Character)
-if hammer then
-break
-end
+for _ = 1, 7 do
 local given
 given, why = subclass:UseSubclass({ Action = "RequestHammer" })
-task.wait(given and 1.5 or 0.8)
+local arrive = os.clock() + (given and 4 or 0.8)
+repeat
+task.wait(0.2)
+hammer = hammerOf(plr.Character)
+until os.clock() > arrive or hammer and hammer:FindFirstChild("M1Down") and hammer:FindFirstChild("M1UP")
+if hammer or given then
+break
+end
 end
 if not hammer or not hammer:FindFirstChild("M1Down") then
 VoidRuntime.RepairStatus = "No hammer: " .. tostring(why)
