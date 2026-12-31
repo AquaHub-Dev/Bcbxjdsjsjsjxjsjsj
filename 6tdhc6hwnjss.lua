@@ -28661,7 +28661,7 @@ end
 Chef.Meals = (Chef.Meals or 0) + 1
 return true
 end
-local function eatMeal()
+local function eatMeal(close)
 local character = plr.Character
 local root = Glide.Body()
 local now = workspace:GetServerTimeNow()
@@ -28678,6 +28678,13 @@ for _, holder in ipairs(folder and folder:GetChildren() or {}) do
 local plate = platter.read(holder)
 if plate and plate.left > 0 and not plate.eaten[plr.UserId] then
 local spot = plate.boat and plate.boat:GetPivot() * plate.spot or plate.spot
+if close and (spot.Position - root.Position).Magnitude < 80 then
+Glide.Fly(spot.Position + Vector3.new(0, 5, 0), function()
+return on("ChefEat")
+end, 8)
+Glide.Release()
+root = Glide.Body() or root
+end
 if (spot.Position - root.Position).Magnitude < 14 then
 lastEat = os.clock()
 Chef.LastEat = Net["RF/ChefPlatter"]:InvokeServer(plate.id)
@@ -28756,7 +28763,8 @@ Chef.Status = "Cooking a " .. meal
 task.wait(0.7)
 slice(character)
 task.wait(1.5)
-eatMeal()
+eatMeal(true)
+task.wait(3.5)
 else
 Chef.Status = tostring(reason or "The game refused to cook")
 end
@@ -28784,7 +28792,7 @@ local stock = GRP:AddLabel("Pantry: -")
 local checked = 0
 task.spawn(function()
 while task.wait(1) do
-for _, job in ipairs({ { "ChefClass", getClass }, { "ChefSkills", upgrade }, { "ChefEat", eatMeal }, { "ChefCook", cook } }) do
+for _, job in ipairs({ { "ChefClass", getClass }, { "ChefSkills", upgrade }, { "ChefEat", function() eatMeal() end }, { "ChefCook", cook } }) do
 if on(job[1]) and (job[1] ~= "ChefClass" or not busy()) then
 local ok, err = pcall(job[2])
 if not ok then
