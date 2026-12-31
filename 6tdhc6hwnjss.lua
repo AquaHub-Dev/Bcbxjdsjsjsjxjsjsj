@@ -28669,7 +28669,7 @@ if not root or not on("ChefEat") or os.clock() - lastEat < 3 then
 return
 end
 local ends = tonumber(plr:GetAttribute("ChefMealEnds")) or 0
-if plr:GetAttribute("ChefMeal") and ends - now > 30 then
+if plr:GetAttribute("ChefMeal") == meal and ends - now > 30 then
 return
 end
 local platter = require(replicated.Modules.Data.Subclasses.Platter)
@@ -28705,6 +28705,10 @@ end
 return
 end
 if os.clock() - lastCook < 8 then
+return
+end
+if on("ChefEat") and plr:GetAttribute("ChefMeal") == meal and (tonumber(plr:GetAttribute("ChefMealEnds")) or 0) - workspace:GetServerTimeNow() > 60 then
+Chef.Status = "The " .. meal .. " still works"
 return
 end
 local owned, record = Chef.Owned()
