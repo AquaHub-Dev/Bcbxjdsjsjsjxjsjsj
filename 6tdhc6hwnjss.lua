@@ -2770,7 +2770,7 @@ return
 end
 local spawns = workspace._WorldOrigin.PlayerSpawns:FindFirstChild(tostring(plr.Team))
 local spawnPoint = spawns and spawns:FindFirstChild(plr.Data.SpawnPoint.Value)
-if resetFrom and distance < 2500 then
+if resetFrom and (distance < 2500 or (root.Position - resetFrom).Magnitude > 3000) then
 resetFrom = nil
 end
 if Sail.ResetWhenLost and not resetFrom and spawnPoint and distance - (spawnPoint:GetPivot().Position - Sail.Dealer.Position).Magnitude > 2500 then
