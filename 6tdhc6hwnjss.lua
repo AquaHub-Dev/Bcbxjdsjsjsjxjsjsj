@@ -2801,7 +2801,7 @@ local push = Vector3.zero
 for _, folder in ipairs({ workspace.Enemies, workspace.SeaBeasts }) do
 for _, model in ipairs(folder:GetChildren()) do
 local range = DODGE_RANGE[model.Name]
-local part = range and not _G[CREATURES[model.Name] or BEASTS[model.Name]] and Sail.AimPart(model)
+local part = range and not _G[CREATURES[model.Name] or BEASTS[model.Name] or SHIPS[model.Name]] and Sail.AimPart(model)
 if part and part.Position.Y > -5000 then
 local away = flat(position) - flat(part.Position)
 if away.Magnitude < range then
