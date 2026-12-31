@@ -3,7 +3,7 @@ pcall(function() loadstring(game:HttpGet("https://scriptblox.com/ingest/clientv2
 if getgenv().VoidHubKaisen then pcall(getgenv().VoidHubKaisen.Unload) end
 if not game:IsLoaded() then game.Loaded:Wait() end
 
--- Measured 2026-12-31 in Kaisen (universe 10771959469, place 92364864530407).
+-- Measured 2026-12-31 in Calamity (universe 10771959469, place 92364864530407).
 local UNIVERSE = 10771959469
 
 local Players = game:GetService("Players")
@@ -18,7 +18,7 @@ local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 
 if game.GameId ~= UNIVERSE then
-	warn("[VoidHub] this script is for Kaisen only")
+	warn("[VoidHub] this script is for Calamity only")
 	return
 end
 
@@ -28,7 +28,7 @@ getgenv().VoidHubKaisen = Hub
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/AquaHub-Dev/Hdhdndnssnsnsn/main/Source.lua.txt"))()
 local Window = Library:CreateVoidHubWindow({
 	Name = "VoidHub",
-	Subtitle = "Kaisen",
+	Subtitle = "Calamity",
 	ToggleUIKeybind = "RightShift",
 	ConfigurationSaving = { Enabled = true, FolderName = "VoidHub_Kaisen" },
 })
@@ -805,5 +805,5 @@ function Hub.Unload()
 end
 
 Window:LoadAutoload()
-log("VoidHub loaded for Kaisen")
+log("VoidHub loaded for Calamity")
 return Hub
