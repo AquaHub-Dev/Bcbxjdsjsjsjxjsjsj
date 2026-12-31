@@ -237,6 +237,50 @@ local function limo()
 	local folder = workspace:FindFirstChild("PickupClient")
 	return folder and folder:FindFirstChildWhichIsA("Model")
 end
+-- the game keeps its own objective markers in tables {key="pin:..", own=true, anchor=Vector3}
+local pins, pinsAt = {}, 0
+local function objectivePins()
+	if os.clock() - pinsAt < 6 then return pins end
+	pinsAt, pins = os.clock(), {}
+	if not getgc then return pins end
+	for _, item in getgc(true) do
+		if type(item) == "table" then
+			local key, anchor = rawget(item, "key"), rawget(item, "anchor")
+			if type(key) == "string" and key:sub(1, 4) == "pin:" and rawget(item, "own") and typeof(anchor) == "Vector3" then
+				pins[key] = anchor
+			end
+		end
+	end
+	return pins
+end
+local visited = {}
+local function goToObjective(on)
+	local me = root()
+	if not me then return end
+	local bestKey, best, bestDistance
+	for key, anchor in objectivePins() do
+		local distance = (anchor - me.Position).Magnitude
+		if (visited[key] or 0) < os.clock() and (not bestDistance or distance < bestDistance) then
+			bestKey, best, bestDistance = key, anchor, distance
+		end
+	end
+	if not best then return end
+	log("Going to objective " .. bestKey:sub(5) .. " (" .. math.floor(bestDistance) .. " studs)")
+	if glide(CFrame.new(best + Vector3.new(0, 1, 0)), function() return on() and not nearest(isJobTarget, 25) end) then
+		visited[bestKey] = os.clock() + 20
+		for _, object in workspace:GetDescendants() do
+			if object:IsA("ProximityPrompt") and object:GetAttribute("MissionPrompt") and object.Enabled then
+				local part = object.Parent
+				local position = part:IsA("Attachment") and part.WorldPosition or part:IsA("BasePart") and part.Position
+				if position and (position - root().Position).Magnitude <= object.MaxActivationDistance then
+					object:InputHoldBegin()
+					task.wait(object.HoldDuration + 0.2)
+					object:InputHoldEnd()
+				end
+			end
+		end
+	end
+end
 local function jobStep()
 	jobState = LP:GetAttribute("PhoneState") or jobState
 	if jobState == "off" then
@@ -258,6 +302,8 @@ local function jobStep()
 		local h = humanoid()
 		h:MoveTo(Vector3.new(side.X, me.Position.Y, side.Z))
 		task.wait(1.5)
+	else
+		goToObjective(on)
 	end
 end
 
