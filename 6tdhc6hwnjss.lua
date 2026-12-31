@@ -2552,6 +2552,13 @@ FishBoat = "FishBoat",
 PirateBrigade = "PGB",
 PirateGrandBrigade = "PGB"
 }
+local function shipFlag(model)
+local kind = tostring(model:GetAttribute("NpcShip") or model.Name)
+if kind:find("Ghost") or kind:find("Haunted") then
+return "GhostShip"
+end
+return SHIPS[kind] or SHIPS[model.Name]
+end
 local BEASTS = {
 SeaBeast1 = "SeaBeast1",
 Leviathan = "Leviathan1"
@@ -2589,7 +2596,7 @@ local ships = {}
 for _, folder in ipairs({ workspace.Enemies, workspace.Boats }) do
 for _, model in ipairs(folder:GetChildren()) do
 local owner = model:FindFirstChild("Owner")
-if SHIPS[model.Name] and not (owner and owner:IsA("ObjectValue") and owner.Value) and shipHealth(model) then
+if shipFlag(model) and not (owner and owner:IsA("ObjectValue") and owner.Value) and shipHealth(model) then
 table.insert(ships, model)
 end
 end
@@ -2684,7 +2691,7 @@ consider(model, "creature", "SeaAnimals", model.HumanoidRootPart)
 end
 for _, model in ipairs(enemyShips()) do
 if shipHealth(model).Value > 0 and (any or not (Sail.SkipRaids and raidShips[model])) then
-consider(model, "ship", SHIPS[model.Name], Sail.AimPart(model))
+consider(model, "ship", shipFlag(model), Sail.AimPart(model))
 end
 end
 for _, model in ipairs(workspace.SeaBeasts:GetChildren()) do
@@ -4252,7 +4259,7 @@ spawn(function()
 (function()
 while task.wait() do
 pcall(function()
-if not VoidRuntime.Helm.Busy() and not VoidRuntime.Glide.Holding() and (_G.RequestEntranceTravel or (os.clock() < (VoidRuntime.NavHoldUntil or 0)) or _G.Auto_StartRaid or _G.SailBoat_Hydra or _G.WardenBoss or _G.AutoFactory or _G.HighestMirage or _G.HCM or _G.PGB or _G.Leviathan1 or _G.UPGDrago or _G.Complete_Trials or _G.TpDrago_Prehis or _G.BuyDrago or _G.AutoFireFlowers or _G.DT_Uzoth or _G.AutoBerry or _G.Prefully or _G.FullPrehistoric or _G.Prehis_Find or _G.Prehis_Skills or _G.Prehis_DB or _G.Prehis_DE or _G.FarmBlazeEM or _G.Dojoo or _G.CollectPresent or _G.AutoLawKak or _G.TpLab or _G.AutoPhoenixF or _G.AutoFarmChest or _G.AutoHytHallow or _G.LongsWord or _G.BlackSpikey or _G.AutoHolyTorch or _G.TrainDrago or _G.AutoSaber or _G.FarmMastery_Dev or _G.CitizenQuest or _G.AutoEctoplasm or _G.KeysRen or _G.Auto_Rainbow_Haki or _G.obsFarm or _G.AutoBigmom or _G.Doughv2 or _G.AuraBoss or _G.Raiding or _G.Auto_Cavender or _G.TpPly or _G.Bartilo_Quest or _G.Level or _G.FarmEliteHunt or _G.AutoZou or _G.AutoFarm_Bone or getgenv().AutoMaterial or _G.CraftVM or _G.FrozenTP or _G.TPDoor or _G.AcientOne or _G.AutoFarmNear or _G.AutoRaidCastle or _G.DarkBladev3 or _G.AutoFarmRaid or _G.Auto_Cake_Prince or _G.Addealer or _G.TPNpc or _G.TwinHook or _G.FindMirage or _G.FarmChestM or _G.Shark or _G.TerrorShark or _G.Piranha or _G.MobCrew or _G.SeaBeast1 or _G.FishBoat or _G.SeaDungeon or _G.SeaAnimals or _G.TreasureIsland or _G.AutoPole or _G.AutoPoleV2 or _G.Auto_SuperHuman or _G.AutoDeathStep or _G.Auto_SharkMan_Karate or _G.Auto_Electric_Claw or _G.AutoDragonTalon or _G.Auto_Def_DarkCoat or _G.Auto_God_Human or _G.Auto_Tushita or _G.AutoMatSoul or _G.AutoKenVTWO or _G.AutoSerpentBow or _G.AutoFMon or _G.Auto_Soul_Guitar or _G.TPGEAR or _G.AutoSaw or _G.AutoTridentW2 or _G.AutoEvoRace or _G.AutoGetQuestBounty or _G.MarinesCoat or _G.TravelDres or _G.Defeating or _G.DummyMan or _G.Auto_Yama or _G.Auto_SwanGG or _G.SwanCoat or _G.AutoEcBoss or _G.Auto_Mink or _G.Auto_Human or _G.Auto_Skypiea or _G.Auto_Fish or _G.CDK_TS or _G.CDK_YM or _G.CDK or _G.AutoFarmGodChalice or _G.AutoFistDarkness or _G.AutoMiror or _G.Teleport or _G.AutoKilo or _G.AutoGetUsoap or _G.Praying or _G.TryLucky or _G.AutoColShad or _G.AutoShad or _G.AutoUnHaki or _G.Auto_DonAcces or _G.AutoRipIngay or _G.DragoV3 or _G.DragoV1 or _G.SailBoats or _G.FindLair or NextIs or _G.FarmGodChalice or _G.IceBossRen or senth or senth2 or _G.Lvthan or _G.beasthunter or _G.DangerLV or _G.Relic123 or _G.tweenKitsune or _G.Collect_Ember or _G.AutofindKitIs or _G.snaguine or _G.TwFruits or _G.tweenKitShrine or _G.Tp_LgS or _G.Tp_MasterA or _G.tweenShrine or _G.FullKitsune or _G.Trade_Ember or _G.FarmPlanks or _G.FarmMastery_G or _G.FarmMastery_AllG or _G.FarmMastery_S or _G.FarmBoss or _G.AutoFarmAllBoss or _G.AutoFishSlap or _G.FarmTyrant or _G.FarmPhaBinh or _G.AutoSpawnCP or _G.AutoBerryH or _G.AutoChestBP or _G.FarmEliteHop or _G.AutoHop_Dough or _G.AutoDoughKing or _G.AutoAttackDoughKing or _G.StartEvent or _G.AutoMysticIsland or _G.AutoPlayerHunter or _G.SafeMode or _G.AutoKillMob or _G.AutoStartPrehistoric or _G.AutoUnHaki or _G.AutoAttackRipIndra or _G.AutoFarmIsland or _G.AutoFarmDungeon or _G.AutoTP_Gift or _G.AutoTPGift or _G.AutoTPAndCollect or _G.MasterAutoLevel or _G.AutoJoinDungeon) then
+if not VoidRuntime.Helm.Busy() and not VoidRuntime.Glide.Holding() and (_G.RequestEntranceTravel or (os.clock() < (VoidRuntime.NavHoldUntil or 0)) or _G.Auto_StartRaid or _G.SailBoat_Hydra or _G.WardenBoss or _G.AutoFactory or _G.HighestMirage or _G.HCM or _G.PGB or _G.GhostShip or _G.Leviathan1 or _G.UPGDrago or _G.Complete_Trials or _G.TpDrago_Prehis or _G.BuyDrago or _G.AutoFireFlowers or _G.DT_Uzoth or _G.AutoBerry or _G.Prefully or _G.FullPrehistoric or _G.Prehis_Find or _G.Prehis_Skills or _G.Prehis_DB or _G.Prehis_DE or _G.FarmBlazeEM or _G.Dojoo or _G.CollectPresent or _G.AutoLawKak or _G.TpLab or _G.AutoPhoenixF or _G.AutoFarmChest or _G.AutoHytHallow or _G.LongsWord or _G.BlackSpikey or _G.AutoHolyTorch or _G.TrainDrago or _G.AutoSaber or _G.FarmMastery_Dev or _G.CitizenQuest or _G.AutoEctoplasm or _G.KeysRen or _G.Auto_Rainbow_Haki or _G.obsFarm or _G.AutoBigmom or _G.Doughv2 or _G.AuraBoss or _G.Raiding or _G.Auto_Cavender or _G.TpPly or _G.Bartilo_Quest or _G.Level or _G.FarmEliteHunt or _G.AutoZou or _G.AutoFarm_Bone or getgenv().AutoMaterial or _G.CraftVM or _G.FrozenTP or _G.TPDoor or _G.AcientOne or _G.AutoFarmNear or _G.AutoRaidCastle or _G.DarkBladev3 or _G.AutoFarmRaid or _G.Auto_Cake_Prince or _G.Addealer or _G.TPNpc or _G.TwinHook or _G.FindMirage or _G.FarmChestM or _G.Shark or _G.TerrorShark or _G.Piranha or _G.MobCrew or _G.SeaBeast1 or _G.FishBoat or _G.SeaDungeon or _G.SeaAnimals or _G.TreasureIsland or _G.AutoPole or _G.AutoPoleV2 or _G.Auto_SuperHuman or _G.AutoDeathStep or _G.Auto_SharkMan_Karate or _G.Auto_Electric_Claw or _G.AutoDragonTalon or _G.Auto_Def_DarkCoat or _G.Auto_God_Human or _G.Auto_Tushita or _G.AutoMatSoul or _G.AutoKenVTWO or _G.AutoSerpentBow or _G.AutoFMon or _G.Auto_Soul_Guitar or _G.TPGEAR or _G.AutoSaw or _G.AutoTridentW2 or _G.AutoEvoRace or _G.AutoGetQuestBounty or _G.MarinesCoat or _G.TravelDres or _G.Defeating or _G.DummyMan or _G.Auto_Yama or _G.Auto_SwanGG or _G.SwanCoat or _G.AutoEcBoss or _G.Auto_Mink or _G.Auto_Human or _G.Auto_Skypiea or _G.Auto_Fish or _G.CDK_TS or _G.CDK_YM or _G.CDK or _G.AutoFarmGodChalice or _G.AutoFistDarkness or _G.AutoMiror or _G.Teleport or _G.AutoKilo or _G.AutoGetUsoap or _G.Praying or _G.TryLucky or _G.AutoColShad or _G.AutoShad or _G.AutoUnHaki or _G.Auto_DonAcces or _G.AutoRipIngay or _G.DragoV3 or _G.DragoV1 or _G.SailBoats or _G.FindLair or NextIs or _G.FarmGodChalice or _G.IceBossRen or senth or senth2 or _G.Lvthan or _G.beasthunter or _G.DangerLV or _G.Relic123 or _G.tweenKitsune or _G.Collect_Ember or _G.AutofindKitIs or _G.snaguine or _G.TwFruits or _G.tweenKitShrine or _G.Tp_LgS or _G.Tp_MasterA or _G.tweenShrine or _G.FullKitsune or _G.Trade_Ember or _G.FarmPlanks or _G.FarmMastery_G or _G.FarmMastery_AllG or _G.FarmMastery_S or _G.FarmBoss or _G.AutoFarmAllBoss or _G.AutoFishSlap or _G.FarmTyrant or _G.FarmPhaBinh or _G.AutoSpawnCP or _G.AutoBerryH or _G.AutoChestBP or _G.FarmEliteHop or _G.AutoHop_Dough or _G.AutoDoughKing or _G.AutoAttackDoughKing or _G.StartEvent or _G.AutoMysticIsland or _G.AutoPlayerHunter or _G.SafeMode or _G.AutoKillMob or _G.AutoStartPrehistoric or _G.AutoUnHaki or _G.AutoAttackRipIndra or _G.AutoFarmIsland or _G.AutoFarmDungeon or _G.AutoTP_Gift or _G.AutoTPGift or _G.AutoTPAndCollect or _G.MasterAutoLevel or _G.AutoJoinDungeon) then
 shouldTween = true
 if not plr.Character.HumanoidRootPart:FindFirstChild("BodyClip") then
 local BodyVelocity = Instance.new("BodyVelocity")
@@ -4893,7 +4900,7 @@ Name = "Quests", Icon = "scroll-text", Desc = "Secret quests, items",
 Name = "Events", Icon = "zap", Desc = "Christmas, sea, raids",
 { Name = "Sea", Icon = "waves",
 { "Fight", "Auto_Sail_Boat=Auto Sail", "Auto_Shark=Shark", "Auto_Piranha=Piranha", "Auto_Terror_Shark=Terror Shark",
-"Auto_Fish_Crew_Member=Fish Crew", "Auto_Haunted_Crew_Member=Haunted Crew", "Auto_Attack_PirateGrandBrigade=Pirate Brigades (both sizes)",
+"Auto_Fish_Crew_Member=Fish Crew", "Auto_Haunted_Crew_Member=Haunted Crew", "Auto_Attack_PirateGrandBrigade=Pirate Ships (both sizes)", "Auto_Attack_Ghost_Ship=Ghost Ship",
 "Auto_Attack_Fish_Boat=Fish Boat", "Auto_Attack_Sea_Beast=Sea Beast", "Sea_Beast_M1=M1 Sea Beasts Too" },
 { "Sailing", "Choose Sea Event#2=Doing Now", "Choose Sea Event#1=In Sight", "Clear_Sea_Map=Clear Sea Map Fog", "Select_Sea_Level=Sea Level", "Sail_Turn_After=Distance Before Turning (studs)",
 "Skip_Ship_Raids=Skip Ships In Groups Of 3" },
@@ -25881,7 +25888,7 @@ _G.SailBoats = p265
 end
 })
 spawn(function()
-while wait((_G.SailBoats or _G.FindLair or VoidRuntime.Sail.LairForShards) and Sec or 0.5) do
+while wait((_G.SailBoats or _G.FindLair or _G.ChefMeat or VoidRuntime.Sail.LairForShards) and Sec or 0.5) do
 local Sail = VoidRuntime.Sail
 local tree, chef = VoidRuntime.SkillTree, VoidRuntime.Chef
 local shards = tree and tree.WantLairs == true
@@ -26290,6 +26297,13 @@ _G.PGB = p271
 end
 })
 end
+GRP_SeaEvent_Entity_Sea_Event:AddToggle("Auto_Attack_Ghost_Ship", {
+Text = "Auto Attack Ghost Ship",
+Default = false,
+Callback = function(enabled)
+_G.GhostShip = enabled
+end
+})
 GRP_SeaEvent_Entity_Sea_Event:AddToggle("Auto_Attack_Fish_Boat", {
 Text = "Auto Attack Fish Boat",
 Default = false,
