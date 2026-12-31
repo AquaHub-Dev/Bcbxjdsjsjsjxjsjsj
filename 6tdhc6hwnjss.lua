@@ -28668,8 +28668,8 @@ local now = workspace:GetServerTimeNow()
 if not root or not on("ChefEat") or os.clock() - lastEat < 3 then
 return
 end
-local ends = tonumber(character:GetAttribute("ChefMealEnds")) or 0
-if character:GetAttribute("ChefMeal") and ends - now > 30 then
+local ends = tonumber(plr:GetAttribute("ChefMealEnds")) or 0
+if plr:GetAttribute("ChefMeal") and ends - now > 30 then
 return
 end
 local platter = require(replicated.Modules.Data.Subclasses.Platter)
