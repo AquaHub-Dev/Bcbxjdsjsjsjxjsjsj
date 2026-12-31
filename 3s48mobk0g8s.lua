@@ -144,6 +144,10 @@ local function glide(goal, keepGoing)
 	local tween = moving
 	tween:Play()
 	while Hub.Running and tween.PlaybackState == Enum.PlaybackState.Playing do
+		if retreating then
+			tween:Cancel()
+			return false
+		end
 		if keepGoing and not keepGoing() then
 			tween:Cancel()
 			return false
@@ -161,7 +165,7 @@ local function press(key, hold)
 end
 
 ---------------------------------------------------------------- combat
-local swings, retreating = 0, false
+local swings, retreating, safePoint = 0, false, nil
 local function swing()
 	local entity = Entities.Entity
 	local me = root()
@@ -180,7 +184,7 @@ local function swing()
 end
 local function fight(npc, keepGoing)
 	local me = root()
-	if not me or not npc.Model.Parent then return end
+	if retreating or not me or not npc.Model.Parent then return end
 	local reach = flag("HitDistance") or 3
 	local behind = npc.Root.CFrame * CFrame.new(0, 0, reach)
 	if (me.Position - behind.Position).Magnitude > 8 then
@@ -696,8 +700,17 @@ conn(LP.Idled:Connect(function()
 	VirtualUser:ClickButton2(Vector2.zero)
 end))
 
+conn(RunService.Heartbeat:Connect(function()
+	local me = retreating and root()
+	if me and safePoint then
+		me.CFrame = safePoint
+		me.AssemblyLinearVelocity = Vector3.zero
+	end
+end))
+
 -- one job at a time moves the character
 loop(0.35, function()
+	if retreating then return end
 	if flag("JobFarm") or flag("AutoPlay") then
 		jobStep()
 	elseif flag("CurseFarm") then
@@ -723,19 +736,14 @@ loop(0.25, function()
 	if flag("Retreat") then
 		if not retreating and hpPercent() < (flag("RetreatAt") or 35) then
 			retreating = true
+			stopMove()
+			safePoint = me.CFrame + Vector3.new(0, 45, 0)
 			log("Low health, backing off")
-			retreating = glide(me.CFrame + Vector3.new(0, 45, 0))
-		elseif retreating then
-			if hpPercent() >= (flag("BackAt") or 80) then
-				retreating = false
-				me.Anchored = false
-			else
-				me.Anchored = true
-			end
+		elseif retreating and hpPercent() >= (flag("BackAt") or 80) then
+			retreating = false
 		end
-	elseif retreating then
+	else
 		retreating = false
-		me.Anchored = false
 	end
 	local h = humanoid()
 	if h then
@@ -782,8 +790,7 @@ function Hub.Unload()
 	for model in marks do clearMark(model) end
 	holder:Destroy()
 	restore("")
-	local me = root()
-	if me and retreating then me.Anchored = false end
+	retreating = false
 	local h = humanoid()
 	if h then
 		h:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, true)
