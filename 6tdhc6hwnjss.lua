@@ -3769,7 +3769,7 @@ return goal
 end
 local here, inside = Map.at(from)
 local target = Map.at(goal)
-if not here or not target or here == target or (goal - from).Magnitude < 40 then
+if not here or not target or here == target or (goal - from).Magnitude < size * 0.26 then
 return goal
 elseif here.kind == "Arena" and target.kind == "Arena" then
 return goal
@@ -3805,8 +3805,8 @@ return Vector3.new(there.X, middle.Y, there.Z)
 end
 local line = flat(there - middle).Unit
 local offset = flat(from - middle)
-if (offset - line * offset:Dot(line)).Magnitude > 30 then
-return middle + line * math.clamp(offset:Dot(line), -60, 60)
+if (offset - line * offset:Dot(line)).Magnitude > size * 0.2 then
+return middle + line * math.clamp(offset:Dot(line), -size * 0.39, size * 0.39)
 end
 return there
 end
