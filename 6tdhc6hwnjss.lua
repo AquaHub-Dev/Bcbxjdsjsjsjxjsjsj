@@ -26751,9 +26751,6 @@ end
 local shrine = shrinePart(island)
 local lighting = game:GetService("Lighting")
 if lighting:GetAttribute("IsBlueMoon") then
-if wants("Collect_Ember") and collectEmbers(root) then
-return
-end
 local embers = GetM("Azure Ember")
 if wants("Trade_Ember") and embers > 0 and (embers >= tradeAt or timeLeft <= 20) then
 _tp(shrine.CFrame * CFrame.new(0, 3, 0))
@@ -26761,6 +26758,9 @@ if plr:DistanceFromCharacter(shrine.Position) < 15 then
 net["RF/KitsuneStatuePray"]:InvokeServer()
 task.wait(1)
 end
+return
+end
+if wants("Collect_Ember") and collectEmbers(root) then
 return
 end
 elseif wants("tweenShrine") and lighting:GetAttribute("MoonPhase") == 5 and plr:DistanceFromCharacter(shrine.Position) < 15 then
