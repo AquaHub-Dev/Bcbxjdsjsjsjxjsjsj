@@ -28269,7 +28269,7 @@ table.sort(missing)
 return missing
 end
 local function readView(fruit)
-for _, view in pairs(module().fruits()) do
+for _, view in pairs(module().fruits().Views or {}) do
 if view.Tool == fruit then
 return view
 end
@@ -28292,13 +28292,17 @@ end, 1)
 task.wait()
 end
 end)
-module().open("Awakenings Expert")
-local deadline = os.clock() + 6
+local deadline = os.clock() + 12
+local opened
+repeat
+opened = module().open("Awakenings Expert")
+task.wait(1.2)
+until opened.Type == "View" or os.clock() > deadline
+deadline = os.clock() + 8
 local fruit, view = held(), nil
 repeat
-task.wait(0.3)
-local ok, answer = pcall(readView, fruit)
-view = ok and answer or nil
+view = readView(fruit)
+task.wait(1.2)
 until view or os.clock() > deadline
 if view then
 pcall(job, view, fruit)
@@ -28445,10 +28449,15 @@ if fragments < (_G.TreeKeepFragments or 0) then
 Tree.Status = "Keeping the last Fragments"
 return
 end
-Tree.LastUnlock = { module().unlockLevel(node.level.Id) }
+local answer = module().unlockLevel(node.level.Id)
 task.wait(1.5)
-Tree.LastEquip = { module().equipLevel(node.level.Id, true) }
-task.wait(1)
+if answer.Success then
+Tree.Status = "Bought " .. ready.level.DisplayName
+module().equipLevel(node.level.Id, true)
+task.wait(1.5)
+else
+Tree.Status = ready.level.DisplayName .. " was refused: " .. tostring(answer.Error)
+end
 else
 Tree.Status = ready.level.DisplayName .. " cannot be bought yet"
 end
