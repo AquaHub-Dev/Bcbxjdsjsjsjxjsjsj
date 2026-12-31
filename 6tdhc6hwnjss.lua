@@ -26264,6 +26264,9 @@ _G.RepairShip = enabled
 end
 })
 task.spawn(function()
+repeat
+task.wait(1)
+until VoidRuntime.Glide and VoidRuntime.Glide.Fly
 local Sail, Glide, Helm = VoidRuntime.Sail, VoidRuntime.Glide, VoidRuntime.Helm
 local function hammerOf(character)
 for _, holder in ipairs({ character, plr.Backpack }) do
