@@ -96,7 +96,7 @@ local function alive()
 end
 
 local function isCurse(model)
-	return (model:GetAttribute("CurseKind") ~= nil or model:GetAttribute("Vengeful") == "Spirit")
+	return (model:GetAttribute("Faction") == "Curse" or model:GetAttribute("CurseKind") ~= nil or model:GetAttribute("Vengeful") == "Spirit")
 		and not model:GetAttribute("Exorcised")
 end
 local function isJobTarget(model)
@@ -291,7 +291,7 @@ local function jobStep()
 	end
 	if jobState ~= "job" or not alive() then return end
 	local function on() return flag("JobFarm") or flag("AutoPlay") end
-	local target = nearest(isJobTarget, 1500)
+	local target = nearest(isJobTarget, 1500) or nearest(isCurse, 400)
 	if target then
 		if not retreating then fight(target, on) end
 		return
