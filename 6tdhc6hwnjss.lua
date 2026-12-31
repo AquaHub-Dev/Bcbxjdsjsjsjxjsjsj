@@ -26705,17 +26705,26 @@ VoidRuntime.Connect(net["RE/BlueMoonTimerTick"].OnClientEvent, function(left)
 timeLeft = tonumber(left) or math.huge
 end)
 local function collectEmbers(root)
-local collected = false
+local Glide = VoidRuntime.Glide
+local best, bestDistance
 for _, child in ipairs(workspace:GetChildren()) do
 local part = child.Name == "EmberTemplate" and child:FindFirstChildWhichIsA("BasePart", true)
-if part and wants("Collect_Ember") then
-firetouchinterest(root, part, 0)
-firetouchinterest(root, part, 1)
-collected = true
-task.wait(0.25)
+local distance = part and (part.Position - root.Position).Magnitude
+if distance and distance < (bestDistance or 1500) then
+best, bestDistance = part, distance
 end
 end
-return collected
+if not best then
+return false
+end
+local ember, deadline = best.Parent, os.clock() + 8
+while ember.Parent and best.Parent and os.clock() < deadline and wants("Collect_Ember") do
+Glide.Fly(best.Position, function()
+return ember.Parent ~= nil and wants("Collect_Ember")
+end, 0.1)
+end
+Glide.Release()
+return true
 end
 local function shrinePart(island)
 return island:FindFirstChild("ShrineDialogPart") or island:FindFirstChild("ShrineActive"):FindFirstChildWhichIsA("BasePart", true)
