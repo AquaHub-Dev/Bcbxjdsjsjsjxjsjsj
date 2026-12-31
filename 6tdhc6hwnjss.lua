@@ -28542,7 +28542,7 @@ local function data()
 return subclass():GetSubclassData()
 end
 local function act(action, value)
-return Net["RF/SubclassAction"]:InvokeServer({ Action = action, Data = value })
+return Net["RF/SubclassAction"]:InvokeServer(action, value)
 end
 function Chef.Owned()
 local record = data()
