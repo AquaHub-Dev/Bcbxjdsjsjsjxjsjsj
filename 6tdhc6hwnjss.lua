@@ -4944,7 +4944,7 @@ Name = "Events", Icon = "zap", Desc = "Christmas, sea, raids",
 { "Boat", "Select_Boats=Boat", "Buy Boats=Buy Boat", "Auto_Press_W=Hold W" },
 { "Skills In Sea Fights", "Sea_Skill_Keys=Skill Keys", "Sea_Skill_Weapons=Skill Weapons", "Ship_All_Skills=All Skills On Ships", "Sea_M1=Normal Attacks Between Skills" },
 { "Boat Safety", "Protect_Boat=Protect Boat In Fights", "Dodge_Sea_Enemies=Dodge Enemies I Do Not Farm", "Escape_Rough_Sea=Escape Rough Sea", "Replace_Damaged_Boat=New Boat When Damaged", "Replace_Boat_Below=New Boat Below Health %",
-"Reset_When_Boat_Lost=Reset When Boat Dies", "Auto_Farm_Planks=Farm Wooden Planks" },
+"Reset_When_Boat_Lost=Reset When Boat Dies", "Auto_Repair_Ship=Auto Repair Ship", "Auto_Farm_Planks=Farm Wooden Planks" },
 { "Crafting", { pick = "Item To Craft", button = "Craft", "Craft SharkTooth=Shark Tooth Necklace", "Craft TerrorJaw=Terror Jaw",
 "Craft SharkAnchor=Shark Anchor", "Craft LeviathanCrown=Leviathan Crown", "Craft LeviathanShield=Leviathan Shield",
 "Craft LeviathanBoat=Leviathan Boat", "Craft LegendaryScroll=Legendary Scroll", "Craft MythicalScroll=Mythical Scroll" } },
@@ -26255,6 +26255,86 @@ Callback = function(value)
 VoidRuntime.Sail.ReplaceBelow = value
 end
 })
+GRP_SeaEvent_Choose_Sea_Event:AddToggle("Auto_Repair_Ship", {
+Text = "Auto Repair Ship (Repair Hammer)",
+Description = "Below 80% health and with nothing to fight, stands on the deck and repairs. Needs the Shipwright's hammer and wood.",
+Default = false,
+Callback = function(enabled)
+_G.RepairShip = enabled
+end
+})
+task.spawn(function()
+local Sail, Glide, Helm = VoidRuntime.Sail, VoidRuntime.Glide, VoidRuntime.Helm
+local function hammerOf(character)
+for _, holder in ipairs({ character, plr.Backpack }) do
+for _, tool in ipairs(holder:GetChildren()) do
+if tool:IsA("Tool") and tool:FindFirstChild("M1Down") and tool:FindFirstChild("M1UP") then
+return tool
+end
+end
+end
+end
+local function repair()
+local root, humanoid = Glide.Body()
+local boat = root and CheckBoat()
+local seat = boat and Helm.Seat(boat)
+local health = boat and boat:FindFirstChild("Humanoid")
+local full = boat and boat:GetAttribute("OriginalMaxHealth") or 0
+if not seat or not health or full <= 0 or health.Value <= 0 or health.Value > full * 0.8 then
+return
+end
+if Sail.Fighting or Sail.Visiting or Sail.AtDungeon or Sail.Target(true) or (seat.Position - root.Position).Magnitude > 60 then
+return
+end
+local hammer = hammerOf(plr.Character)
+if not hammer then
+VoidRuntime.RepairStatus = "No Repair Hammer"
+return
+end
+local filter = RaycastParams.new()
+filter.FilterType = Enum.RaycastFilterType.Include
+filter.FilterDescendantsInstances = { boat }
+Sail.Visiting = true
+local ok, err = pcall(function()
+humanoid.Sit = false
+task.wait(0.5)
+local deck
+for _, offset in ipairs({ 6, -6, 14, -14 }) do
+deck = deck or workspace:Raycast((seat.CFrame * CFrame.new(0, 12, offset)).Position, Vector3.new(0, -40, 0), filter)
+end
+if not deck then
+return
+end
+Glide.Fly(deck.Position + Vector3.new(0, 3.2, 0), function()
+return _G.RepairShip
+end, 20)
+Glide.Release()
+humanoid:EquipTool(hammer)
+task.wait(0.6)
+local before, deadline = health.Value, os.clock() + 40
+while _G.RepairShip and os.clock() < deadline and health.Parent and health.Value < full and hammer.Parent == plr.Character and not Sail.Target(true) do
+local start = health.Value
+hammer.M1Down:FireServer("Default")
+task.wait((hammer:GetAttribute("RepairSpeed") or 2) + 0.4)
+hammer.M1UP:FireServer()
+task.wait(0.4)
+if health.Value <= start then
+break
+end
+end
+VoidRuntime.RepairStatus = "Repaired " .. math.floor(health.Value - before) .. " health"
+end)
+Sail.Visiting = false
+if not ok then
+VoidRuntime.LastError = "Repair: " .. tostring(err)
+end
+end
+while task.wait(5) do
+if _G.RepairShip then
+pcall(repair)
+end
+end
+end)
 GRP_SeaEvent_Choose_Sea_Event:AddToggle("Auto_Farm_Planks", {
 Text = "Auto Farm Wooden Planks (Shipwright)",
 Default = false,
