@@ -115,6 +115,9 @@ local function npcs()
 	end
 	return list
 end
+local function notCivilian(model)
+	return not model:GetAttribute("Civilian")
+end
 local function nearest(filter, range)
 	local me = root()
 	if not me then return nil end
@@ -718,7 +721,7 @@ loop(0.35, function()
 	elseif flag("Gather") then
 		gatherStep()
 	elseif flag("KillAura") and alive() and not retreating then
-		local target = nearest(function() return true end, flag("AuraRange") or 8)
+		local target = nearest(notCivilian, flag("AuraRange") or 8)
 		if target then
 			local me = root()
 			me.CFrame = CFrame.lookAt(me.Position, Vector3.new(target.Root.Position.X, me.Position.Y, target.Root.Position.Z))
@@ -755,7 +758,7 @@ end)
 loop(1.2, function()
 	local me = root()
 	if not me then return end
-	if flag("AutoSkills") and nearest(function() return true end, 15) then
+	if flag("AutoSkills") and nearest(notCivilian, 15) then
 		for _, key in { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four } do
 			press(key)
 			task.wait(0.15)
