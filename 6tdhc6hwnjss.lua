@@ -3721,8 +3721,37 @@ Map.walls[key] = seen
 end
 return seen.hit, seen.door
 end
+local gate, gateAt = nil, -math.huge
+local function throughGate(a, b)
+if os.clock() - gateAt > 5 then
+gateAt = os.clock()
+local model = workspace:FindFirstChild("BossGate", true)
+local arena
+gate = nil
+for _, cell in pairs(Map.cells) do
+if cell.kind == "Arena" then
+arena = cell
+end
+end
+if model and arena and not Map.open then
+local spot = origin:PointToObjectSpace(model:GetPivot().Position)
+local x, z = spot.X / size, spot.Z / size
+local alongX = math.abs(z - math.round(z)) <= math.abs(x - math.round(x))
+gate = { x = x, z = z, alongX = alongX, side = alongX and math.sign(arena.y + 0.5 - z) or math.sign(arena.x + 0.5 - x) }
+end
+end
+if not gate then
+return false
+elseif gate.alongX then
+return b.y - a.y == gate.side and math.abs((a.y + b.y + 1) / 2 - gate.z) < 0.4 and math.abs(a.x + 0.5 - gate.x) < 1.8
+end
+return b.x - a.x == gate.side and math.abs((a.x + b.x + 1) / 2 - gate.x) < 0.4 and math.abs(a.y + 0.5 - gate.z) < 1.8
+end
 local function cost(a, b)
 local price = 1 + (Map.blocked[a.key .. "|" .. b.key] or 0)
+if a.level == b.level and throughGate(a, b) then
+price = price + Map.CLOSED
+end
 if a.level ~= b.level then
 price = price + 5
 elseif a.section ~= b.section and a.loaded and b.loaded then
@@ -3912,6 +3941,7 @@ mapOf, map, visited = floorKey, newLairMap(), {}
 Glide.Route = map.route
 healedFor = 0
 end
+map.open = view.phase ~= "Keys"
 map.learn(snapshot)
 local here, known = map.at(rootPart().Position)
 if not here then
