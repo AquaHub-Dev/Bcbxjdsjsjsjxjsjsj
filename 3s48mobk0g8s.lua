@@ -195,6 +195,14 @@ end
 
 ---------------------------------------------------------------- jobs
 local jobState = "off"
+local JOB_TYPES = { "Curses", "Curse users", "Other" }
+-- Titan.Missions entries: no Kind for the plain curse jobs, "CurseUser" for the sorcerer fights
+local function jobKind(id)
+	local ok, entry = pcall(function() return require(Titan.Missions).Find(id) end)
+	if not ok or not entry then return "Other" end
+	if entry.Kind == nil or entry.Kind == "Takeover" then return "Curses" end
+	return entry.Kind == "CurseUser" and "Curse users" or "Other"
+end
 conn(Remotes.Phone.OnClientEvent:Connect(function(kind, data)
 	if kind == "State" and type(data) == "table" then
 		jobState = data.State or jobState
@@ -204,8 +212,15 @@ end))
 conn(Remotes.MissionEvent.OnClientEvent:Connect(function(event)
 	if type(event) ~= "table" then return end
 	if event.Kind == "Call" and flag("AnswerCalls") and (flag("JobFarm") or flag("AutoPlay")) then
-		log("Job call: " .. tostring(event.Id))
+		local kind = jobKind(event.Id)
+		local wanted = flag("JobTypes")
 		task.wait(1.5)
+		if type(wanted) == "table" and #wanted > 0 and not table.find(wanted, kind) then
+			log("Declined " .. tostring(event.Id) .. " (" .. kind .. ")")
+			Remotes.MissionAction:FireServer("decline")
+			return
+		end
+		log("Job call: " .. tostring(event.Id) .. " (" .. kind .. ")")
 		Remotes.MissionAction:FireServer("answer")
 		task.wait(2)
 		Remotes.MissionAction:FireServer("go")
@@ -344,7 +359,7 @@ local function statStep()
 	for _, stat in picked do
 		if (LP:GetAttribute("InvestmentPoints") or 0) <= 0 then break end
 		local before = LP:GetAttribute(stat)
-		Remotes.InvestStat:InvokeServer(stat, false)
+		Remotes.InvestStat:InvokeServer(stat)
 		task.wait(0.6)
 		if LP:GetAttribute(stat) ~= before then
 			log("Added a point to " .. stat)
@@ -543,6 +558,7 @@ do
 	local job = box(jobs, "Job farm")
 	toggle(job, "Job farm", "JobFarm", "Clocks in, boards the limo and fights the job targets", function(on) if not on then stopMove() end end)
 	toggle(job, "Answer calls", "AnswerCalls", "Answers and accepts the job call", nil, true)
+	job:CreateDropdown({ Name = "Jobs to take", Flag = "JobTypes", Options = JOB_TYPES, Multi = true, Default = { "Curses" }, Desc = "Other calls are declined" })
 	local soon = box(jobs, "Not mapped yet", "Right")
 	soon:CreateParagraph({ Name = "Waiting on game data", Content = "Seal items, boss farm, auto raid, contracts, quests, bounty, town events and unlock techniques are not in this build. Their game calls have not been confirmed." })
 
@@ -662,7 +678,7 @@ loop(0.25, function()
 		if not retreating and hpPercent() < (flag("RetreatAt") or 35) then
 			retreating = true
 			log("Low health, backing off")
-			glide(me.CFrame + Vector3.new(0, 45, 0))
+			retreating = glide(me.CFrame + Vector3.new(0, 45, 0))
 		elseif retreating then
 			if hpPercent() >= (flag("BackAt") or 80) then
 				retreating = false
