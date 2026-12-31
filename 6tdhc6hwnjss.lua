@@ -4228,6 +4228,7 @@ end
 local announced
 local function visit(entrance)
 local called = false
+local healing = false
 local radius = math.max(entrance:GetAttribute("IslandRadius") * 1.5, 600)
 local quietSince = os.clock()
 local arrivedAt = quietSince
@@ -4256,7 +4257,18 @@ Sail.Status = "This Lair is already closed"
 left[entrance] = true
 return
 end
-if not island and os.clock() - arrivedAt < 120 then
+local share = humanoid and humanoid.Health / math.max(humanoid.MaxHealth, 1) or 1
+healing = share < (healing and 0.9 or 0.45)
+if healing then
+quietSince, arrivedAt = os.clock(), arrivedAt + 0.5
+Sail.Status = "Healing high above the Lair"
+Sail.WasAt = entrance
+_tp(CFrame.new(flat(rootPart().Position) + Vector3.new(0, 800, 0)))
+task.wait(0.5)
+continue
+end
+Sail.WasAt = entrance
+if not island and os.clock() - arrivedAt < 180 then
 local out = flat(rootPart().Position) - flat(entrance.Position)
 quietSince = os.clock()
 Sail.Status = "Waiting beside the Lair until its island appears"
@@ -4304,6 +4316,17 @@ if entrance and not left[entrance] and not Sail.Fighting
 and ((entrance.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude < REACH then
 Sail.AtDungeon = true
 pcall(visit, entrance)
+end
+if entrance and entrance == Sail.WasAt and not left[entrance] and not Sail.Fighting and not insideCave()
+and ((entrance.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude >= REACH then
+local back = (root.Position - entrance.Position) * Vector3.new(1, 0, 1)
+Sail.AtDungeon = true
+Sail.Status = "Flying back to the Lair"
+pcall(function()
+VoidRuntime.Nav.Goto(CFrame.new(entrance.Position * Vector3.new(1, 0, 1) + back.Unit * 1950 + Vector3.new(0, 300, 0)), function()
+return _G.SeaDungeon and not Sail.Paused and entrance.Parent ~= nil and VoidRuntime.Active ~= false
+end, 240)
+end)
 end
 if _G.SeaDungeon and not Sail.Paused and insideCave() then
 Sail.AtDungeon = true
