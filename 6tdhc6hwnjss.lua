@@ -2754,7 +2754,7 @@ end
 if seat and not VoidRuntime.Helm.Driving(boat) and (seat.Position - root.Position).Magnitude > distance + 1500 then
 seat = nil
 end
-if seat and Sail.ReplaceDamaged and not Sail.Target(true) and boat.Humanoid.Value < (boat:GetAttribute("OriginalMaxHealth") or 0) * (Sail.ReplaceBelow or 30) / 100 then
+if seat and Sail.ReplaceDamaged and not _G.LairRestBelow and not Sail.Target(true) and boat.Humanoid.Value < (boat:GetAttribute("OriginalMaxHealth") or 0) * (Sail.ReplaceBelow or 30) / 100 then
 seat = nil
 end
 if seat then
