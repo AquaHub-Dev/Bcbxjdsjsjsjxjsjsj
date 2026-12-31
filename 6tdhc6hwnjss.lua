@@ -28764,7 +28764,10 @@ end
 local cooking, reason = act("Cook", meal)
 if cooking then
 Chef.Status = "Cooking a " .. meal
-task.wait(0.7)
+local deadline = os.clock() + 5
+repeat
+task.wait(0.1)
+until character:GetAttribute("ChefCookServe") or os.clock() > deadline
 slice(character)
 task.wait(1.5)
 eatMeal(true)
