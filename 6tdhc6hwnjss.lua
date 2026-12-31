@@ -26442,7 +26442,7 @@ local Sail, Glide, Helm = VoidRuntime.Sail, VoidRuntime.Glide, VoidRuntime.Helm
 local function hammerOf(character)
 for _, holder in ipairs({ character, plr.Backpack }) do
 for _, tool in ipairs(holder:GetChildren()) do
-if tool:IsA("Tool") and tool:FindFirstChild("M1Down") and tool:FindFirstChild("M1UP") then
+if tool.Name == "_RepairHammer" or tool:FindFirstChild("M1Down") and tool:FindFirstChild("M1UP") then
 return tool
 end
 end
@@ -26460,9 +26460,10 @@ end
 if Sail.Fighting or Sail.Visiting or Sail.AtDungeon or Sail.Target(true) or Sail.DodgePoint(root.Position) or (seat.Position - root.Position).Magnitude > 60 then
 return
 end
-local hammer = hammerOf(plr.Character)
-if not hammer then
-VoidRuntime.RepairStatus = "No Repair Hammer"
+local subclass = require(replicated.Controllers.SubclassController)
+local record = subclass:GetSubclassData()
+if not record or record.Equipped ~= "Shipwright" then
+VoidRuntime.RepairStatus = "Switch to the Shipwright class at its teacher in Tiki Outpost"
 return
 end
 local filter = RaycastParams.new()
@@ -26483,8 +26484,20 @@ Glide.Fly(deck.Position + Vector3.new(0, 3.2, 0), function()
 return _G.RepairShip
 end, 20)
 Glide.Release()
+local hammer = hammerOf(plr.Character)
+if not hammer then
+local given, why = subclass:UseSubclass({ Action = "RequestHammer" })
+task.wait(1)
+hammer = hammerOf(plr.Character)
+if not hammer then
+VoidRuntime.RepairStatus = "No hammer: " .. tostring(why or given)
+return
+end
+end
+if hammer:IsA("Tool") and hammer.Parent ~= plr.Character then
 humanoid:EquipTool(hammer)
 task.wait(0.6)
+end
 local before, deadline = health.Value, os.clock() + 40
 while _G.RepairShip and os.clock() < deadline and health.Parent and health.Value < full and hammer.Parent == plr.Character and not Sail.Target(true) and not Sail.DodgePoint(seat.Position) do
 local start = health.Value
@@ -26497,6 +26510,9 @@ break
 end
 end
 VoidRuntime.RepairStatus = "Repaired " .. math.floor(health.Value - before) .. " health"
+if hammer.Parent then
+subclass:UseSubclass({ Action = "RequestHammer" })
+end
 end)
 Sail.Visiting = false
 if not ok then
