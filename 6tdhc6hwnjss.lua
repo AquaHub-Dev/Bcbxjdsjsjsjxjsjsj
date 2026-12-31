@@ -28661,6 +28661,32 @@ end
 Chef.Meals = (Chef.Meals or 0) + 1
 return true
 end
+local function eatMeal()
+local character = plr.Character
+local root = Glide.Body()
+local now = workspace:GetServerTimeNow()
+if not root or not on("ChefEat") or os.clock() - lastEat < 3 then
+return
+end
+local ends = tonumber(character:GetAttribute("ChefMealEnds")) or 0
+if character:GetAttribute("ChefMeal") and ends - now > 30 then
+return
+end
+local platter = require(replicated.Modules.Data.Subclasses.Platter)
+local folder = workspace:FindFirstChild("ChefPlatters", true)
+for _, holder in ipairs(folder and folder:GetChildren() or {}) do
+local plate = platter.read(holder)
+if plate and plate.left > 0 and not plate.eaten[plr.UserId] then
+local spot = plate.boat and plate.boat:GetPivot() * plate.spot or plate.spot
+if (spot.Position - root.Position).Magnitude < 14 then
+lastEat = os.clock()
+Chef.LastEat = Net["RF/ChefPlatter"]:InvokeServer(plate.id)
+Chef.Status = "Ate a " .. plate.recipe.Name
+return
+end
+end
+end
+end
 local function cook()
 local root = Glide.Body()
 local character = plr.Character
@@ -28692,42 +28718,52 @@ return
 end
 Chef.WantMeat = false
 lastCook = os.clock()
-local boat = CheckBoat()
-local seat = VoidRuntime.Helm.Seat(boat)
-local deck = seat and (seat.Position - root.Position).Magnitude < 60
-if not deck and not nearCampfire(root) then
+local Sail = VoidRuntime.Sail
+local seat = VoidRuntime.Helm.Seat(CheckBoat())
+local _, humanoid = Glide.Body()
+if nearCampfire(root) then
+seat = nil
+elseif not seat or (seat.Position - root.Position).Magnitude > 1500 or Sail.Fighting or Sail.AtDungeon then
 Chef.Status = "Cooking works on your boat or at a Lair campfire"
 return
 end
-Chef.LastCook = act("Cook", meal)
+local wasVisiting = Sail.Visiting
+Sail.Visiting = true
+local ok, err = pcall(function()
+if seat then
+humanoid.Sit = false
+task.wait(0.5)
+local filter = RaycastParams.new()
+filter.FilterType = Enum.RaycastFilterType.Include
+filter.FilterDescendantsInstances = { CheckBoat() }
+local deck
+for _, offset in ipairs({ 6, -6, 14, -14 }) do
+deck = deck or workspace:Raycast((seat.CFrame * CFrame.new(0, 12, offset)).Position, Vector3.new(0, -40, 0), filter)
+end
+if not deck then
+Chef.Status = "No free spot on the deck"
+return
+end
+Glide.Fly(deck.Position + Vector3.new(0, 3.2, 0), function()
+return on("ChefCook")
+end, 20)
+Glide.Release()
+task.wait(1)
+end
+local cooking, reason = act("Cook", meal)
+if cooking then
 Chef.Status = "Cooking a " .. meal
 task.wait(0.7)
 slice(character)
+task.wait(1.5)
+eatMeal()
+else
+Chef.Status = tostring(reason or "The game refused to cook")
 end
-local function eatMeal()
-local character = plr.Character
-local root = Glide.Body()
-local now = workspace:GetServerTimeNow()
-if not root or os.clock() - lastEat < 3 then
-return
-end
-local ends = tonumber(character:GetAttribute("ChefMealEnds")) or 0
-if character:GetAttribute("ChefMeal") and ends - now > 30 then
-return
-end
-local platter = require(replicated.Modules.Data.Subclasses.Platter)
-local folder = workspace:FindFirstChild("ChefPlatters", true)
-for _, holder in ipairs(folder and folder:GetChildren() or {}) do
-local plate = platter.read(holder)
-if plate and plate.left > 0 and not plate.eaten[plr.UserId] then
-local spot = plate.boat and plate.boat:GetPivot() * plate.spot or plate.spot
-if (spot.Position - root.Position).Magnitude < 14 then
-lastEat = os.clock()
-Chef.LastEat = Net["RF/ChefPlatter"]:InvokeServer(plate.id)
-Chef.Status = "Ate a " .. plate.recipe.Name
-return
-end
-end
+end)
+Sail.Visiting = wasVisiting
+if not ok then
+error(err, 0)
 end
 end
 toggle(GRP, "Chef_Class", "Auto Get Chef Class", "ChefClass")
