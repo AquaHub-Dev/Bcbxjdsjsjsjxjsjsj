@@ -3789,7 +3789,7 @@ if not following then
 return goal
 end
 local middle, there = Map.centre(here), Map.centre(following)
-local remaining = (there - from).Magnitude
+local remaining = flat(there - from).Magnitude
 if leg.from ~= here or leg.to ~= following then
 leg = { from = here, to = following, best = remaining, at = os.clock() }
 elseif remaining < leg.best - 8 then
@@ -4000,7 +4000,7 @@ local enemy, distance
 if fighting then
 enemy, distance = nearestEnemy(snapshot, price)
 end
-local cell = view.phase == "Keys" and needed > 0 and (not enemy or distance > map.size() * 2) and nextCell(price)
+local cell = view.phase == "Keys" and (needed > 0 or _G.LairClear) and (not enemy or distance > map.size() * 2) and nextCell(price)
 if cell and (not enemy or price[cell.key] * map.size() <= distance) then
 say("looking through the rooms")
 Glide.Fly(map.centre(cell), function()
@@ -26766,6 +26766,9 @@ do
 local Glide = VoidRuntime.Glide
 local SPEED = 150
 local goal, wanted
+local groundFilter = RaycastParams.new()
+groundFilter.FilterType = Enum.RaycastFilterType.Exclude
+groundFilter.RespectCanCollide = true
 function Glide.Body()
 local character = plr.Character
 local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -26814,6 +26817,15 @@ local way = Glide.Route and Glide.Route(root.Position, goal) or goal
 local gap = way - root.Position
 local reach = (Glide.Speed or SPEED) * math.min(step, 0.1)
 local spot = gap.Magnitude > reach and root.Position + gap.Unit * reach or way
+if Glide.Route then
+groundFilter.FilterDescendantsInstances = { plr.Character, workspace.Enemies, workspace.Characters }
+local above = workspace:Raycast(root.Position, Vector3.new(0, 34, 0), groundFilter)
+local lift = above and math.max(above.Distance - 2, 0) or 34
+local ground = workspace:Raycast(Vector3.new(spot.X, root.Position.Y + lift, spot.Z), Vector3.new(0, -lift - 40, 0), groundFilter)
+if ground and ground.Normal.Y > 0.3 and spot.Y < ground.Position.Y + 6 then
+spot = Vector3.new(spot.X, math.min(ground.Position.Y + 6, root.Position.Y + math.max(reach * 2, 2)), spot.Z)
+end
+end
 root.CFrame = CFrame.new(spot) * root.CFrame.Rotation
 root.AssemblyLinearVelocity = Vector3.zero
 end)
