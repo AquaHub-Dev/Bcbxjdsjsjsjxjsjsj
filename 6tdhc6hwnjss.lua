@@ -4307,7 +4307,10 @@ pcall(visit, entrance)
 end
 if _G.SeaDungeon and not Sail.Paused and insideCave() then
 Sail.AtDungeon = true
-pcall(Sail.RunLair, insideCave)
+local ok, err = pcall(Sail.RunLair, insideCave)
+if not ok then
+VoidRuntime.LastError = "Lair: " .. tostring(err)
+end
 end
 Sail.AtDungeon = _G.SeaDungeon and insideCave() or false
 end
@@ -26454,7 +26457,7 @@ local full = boat and boat:GetAttribute("OriginalMaxHealth") or 0
 if not seat or not health or full <= 0 or health.Value <= 0 or health.Value > full * 0.8 then
 return
 end
-if Sail.Fighting or Sail.Visiting or Sail.AtDungeon or Sail.Target(true) or (seat.Position - root.Position).Magnitude > 60 then
+if Sail.Fighting or Sail.Visiting or Sail.AtDungeon or Sail.Target(true) or Sail.DodgePoint(root.Position) or (seat.Position - root.Position).Magnitude > 60 then
 return
 end
 local hammer = hammerOf(plr.Character)
@@ -26483,7 +26486,7 @@ Glide.Release()
 humanoid:EquipTool(hammer)
 task.wait(0.6)
 local before, deadline = health.Value, os.clock() + 40
-while _G.RepairShip and os.clock() < deadline and health.Parent and health.Value < full and hammer.Parent == plr.Character and not Sail.Target(true) do
+while _G.RepairShip and os.clock() < deadline and health.Parent and health.Value < full and hammer.Parent == plr.Character and not Sail.Target(true) and not Sail.DodgePoint(seat.Position) do
 local start = health.Value
 hammer.M1Down:FireServer("Default")
 task.wait((hammer:GetAttribute("RepairSpeed") or 2) + 0.4)
