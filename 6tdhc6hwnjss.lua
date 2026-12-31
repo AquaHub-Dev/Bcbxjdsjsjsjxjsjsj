@@ -28232,7 +28232,7 @@ local Tree = { Status = "Off" }
 VoidRuntime.SkillTree = Tree
 do
 local GRP = t15.Misc:AddLeftGroupbox("Fruit Skill Tree")
-local EXPERT = Vector3.new(-12646, 332, -7554) -- Third Sea, the tree only answers next to the Awakenings Expert
+local EXPERT = Vector3.new(-12646, 375, -7551) -- Third Sea, the tree only answers next to the Awakenings Expert
 local FORMS = { ["Dragon-Dragon"] = "NorthDragon", ["Venom-Venom"] = "Crawler" }
 local progression
 local keys = { TAP = true, Z = true, X = true, C = true, V = true, F = true }
