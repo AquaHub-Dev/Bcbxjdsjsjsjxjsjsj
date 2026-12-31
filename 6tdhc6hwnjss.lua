@@ -4260,7 +4260,7 @@ if not island and os.clock() - arrivedAt < 120 then
 local out = flat(rootPart().Position) - flat(entrance.Position)
 quietSince = os.clock()
 Sail.Status = "Waiting beside the Lair until its island appears"
-_tp(CFrame.new(flat(entrance.Position) + (out.Magnitude > 1 and out.Unit or Vector3.xAxis) * radius + Vector3.new(0, 150, 0)))
+_tp(CFrame.new(flat(entrance.Position) + (out.Magnitude > 1 and out.Unit or Vector3.xAxis) * math.max(radius, 2300) + Vector3.new(0, 150, 0)))
 task.wait(0.5)
 continue
 end
