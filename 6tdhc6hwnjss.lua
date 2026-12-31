@@ -13485,7 +13485,7 @@ nearest, nearestDistance = chest, distance
 end
 end
 if nearest then
-_tp(nearest:GetPivot())
+_tp(nearest:GetPivot() + Vector3.new(0, nearestDistance < 9 and os.clock() % 1 < 0.5 and 7 or 0, 0))
 end
 end)
 end
