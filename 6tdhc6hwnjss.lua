@@ -26448,7 +26448,11 @@ end
 end
 end
 end
+local nextRepair = 0
 local function repair()
+if os.clock() < nextRepair then
+return
+end
 local root, humanoid = Glide.Body()
 local boat = root and CheckBoat()
 local seat = boat and Helm.Seat(boat)
@@ -26472,61 +26476,91 @@ filter.FilterDescendantsInstances = { boat }
 filter.RespectCanCollide = true
 Sail.Visiting = true
 VoidRuntime.Repairing = true
+local ride
 local ok, err = pcall(function()
 humanoid.Sit = false
 task.wait(0.5)
-local deck
 local still = os.clock() + 6
 while seat.AssemblyLinearVelocity.Magnitude > 5 and os.clock() < still do
 task.wait(0.2)
 end
+local spot
 for _, offset in ipairs({ 10, 14, 6, 18 }) do
-deck = deck or workspace:Raycast((seat.CFrame * CFrame.new(0, 8, offset)).Position, Vector3.new(0, -20, 0), filter)
+local hit = not spot and workspace:Raycast((seat.CFrame * CFrame.new(0, 8, offset)).Position, seat.CFrame.UpVector * -20, filter)
+spot = spot or hit and seat.CFrame:PointToObjectSpace(hit.Position) + Vector3.new(0, 3.4, 0)
 end
-if not deck then
+if not spot then
+VoidRuntime.RepairStatus = "No free spot on the deck"
 return
 end
-Glide.Fly(deck.Position + Vector3.new(0, 3.2, 0), function()
+Glide.Fly(seat.Position + Vector3.new(0, 8, 0), function()
 return _G.RepairShip
-end, 20)
+end, 10)
 Glide.Release()
-local hammer = hammerOf(plr.Character)
-if not hammer then
-local given, why = subclass:UseSubclass({ Action = "RequestHammer" })
-for _ = 1, 16 do
+for _, child in ipairs(root:GetChildren()) do
+if child:IsA("BodyMover") then
+child:Destroy()
+end
+end
+ride = game:GetService("RunService").Heartbeat:Connect(function()
+root.CFrame = seat.CFrame * CFrame.new(spot)
+root.AssemblyLinearVelocity = seat.AssemblyLinearVelocity
+end)
+task.wait(1.2)
+local hammer, why
+for _ = 1, 4 do
 hammer = hammerOf(plr.Character)
-if hammer and hammer:FindFirstChild("M1UP") then
+if hammer then
 break
 end
-task.wait(0.25)
+local given
+given, why = subclass:UseSubclass({ Action = "RequestHammer" })
+task.wait(given and 1.5 or 0.8)
 end
-if not hammer then
-VoidRuntime.RepairStatus = "No hammer: " .. tostring(why or given)
+if not hammer or not hammer:FindFirstChild("M1Down") then
+VoidRuntime.RepairStatus = "No hammer: " .. tostring(why)
 return
 end
-end
-if hammer:IsA("Tool") and hammer.Parent ~= plr.Character then
-humanoid:EquipTool(hammer)
-task.wait(0.6)
-end
-local before, deadline = health.Value, os.clock() + 40
-while _G.RepairShip and os.clock() < deadline and hammer:FindFirstChild("M1Down") and hammer:FindFirstChild("M1UP") and health.Parent and health.Value < full and hammer.Parent == plr.Character and not Sail.Target(true) and not Sail.DodgePoint(seat.Position) do
-local start = health.Value
-hammer.M1Down:FireServer("Default")
-task.wait((hammer:GetAttribute("RepairSpeed") or 2) + 0.4)
+local script_ = require(replicated.ClientComponents.RepairHammer):FromInstance(hammer)
+ride:Disconnect()
+task.wait(0.3)
+local before, last, deadline = health.Value, health.Value, os.clock() + 90
+local pressed = 0
+local function release()
+script_.holding, script_.down = false, false
 if hammer:FindFirstChild("M1UP") then
 hammer.M1UP:FireServer()
 end
-task.wait(0.8)
-if health.Value <= start then
+end
+while _G.RepairShip and script_ and os.clock() < deadline and hammer.Parent == plr.Character and hammer:FindFirstChild("M1Down") and health.Parent and health.Value < full do
+if Sail.Target(true) or Sail.DodgePoint(seat.Position) or health.Value < last - 30 or (root.Position - seat.Position).Magnitude > 40 then
 break
 end
+last = math.max(last, health.Value)
+if not hammer:GetAttribute("Repairing") and os.clock() - pressed > 2 then
+pressed = os.clock()
+script_.holding, script_.down = true, true
+hammer.M1Down:FireServer("Default")
+end
+VoidRuntime.RepairStatus = "Repairing, " .. math.floor(health.Value) .. " of " .. math.floor(full)
+Sail.Status = VoidRuntime.RepairStatus
+task.wait(0.25)
+end
+if script_ then
+release()
+end
+task.wait(0.4)
+if health.Value > before then
+nextRepair = os.clock() + 60
 end
 VoidRuntime.RepairStatus = "Repaired " .. math.floor(health.Value - before) .. " health"
 if hammer.Parent then
 subclass:UseSubclass({ Action = "RequestHammer" })
 end
 end)
+if ride then
+ride:Disconnect()
+end
 Sail.Visiting = false
 VoidRuntime.Repairing = false
 if not ok then
