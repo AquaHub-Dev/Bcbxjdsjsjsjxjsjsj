@@ -28673,7 +28673,7 @@ if character:GetAttribute("ChefMeal") and ends - now > 30 then
 return
 end
 local platter = require(replicated.Modules.Data.Subclasses.Platter)
-local folder = workspace:FindFirstChild("ChefPlatters", true)
+local folder = replicated:FindFirstChild("ChefPlatters")
 for _, holder in ipairs(folder and folder:GetChildren() or {}) do
 local plate = platter.read(holder)
 if plate and plate.left > 0 and not plate.eaten[plr.UserId] then
