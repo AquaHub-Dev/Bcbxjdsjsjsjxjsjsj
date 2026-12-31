@@ -2792,7 +2792,7 @@ end
 end
 end
 end
-local DODGE_RANGE = { Terrorshark = 900, SeaBeast1 = 1300 }
+local DODGE_RANGE = { Terrorshark = 1100, SeaBeast1 = 1300, FishBoat = 1300 }
 function Sail.DodgePoint(position)
 if not _G.DodgeSea then
 return
@@ -2822,6 +2822,17 @@ end
 function Sail.Cruise(key, route)
 if Sail.Fighting or Sail.Visiting or Sail.Paused or Sail.AtDungeon then
 return false
+end
+local body, human = me()
+if body and human.Health > 0 then
+local share = human.Health / human.MaxHealth
+Sail.Healing = share < (Sail.Healing and 0.85 or 0.35)
+if Sail.Healing then
+Sail.Status = "Healing high above the sea"
+human.Sit = false
+_tp(CFrame.new(flat(body.Position) + Vector3.new(0, 450, 0)))
+return false
+end
 end
 local boat = Sail.Board()
 if not boat then
