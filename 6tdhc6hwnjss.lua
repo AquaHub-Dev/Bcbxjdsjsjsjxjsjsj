@@ -2830,7 +2830,18 @@ Sail.Healing = share < (Sail.Healing and 0.85 or 0.35)
 if Sail.Healing then
 Sail.Status = "Healing high above the sea"
 human.Sit = false
-_tp(CFrame.new(flat(body.Position) + Vector3.new(0, 450, 0)))
+local away = Vector3.zero
+for _, model in ipairs(workspace.Enemies:GetChildren()) do
+local part = CREATURES[model.Name] and model:FindFirstChild("HumanoidRootPart")
+local gap = part and body.Position - part.Position
+if gap and gap.Magnitude < 350 then
+away = away + flat(gap)
+end
+end
+if away.Magnitude > 1 then
+away = away.Unit * 700
+end
+_tp(CFrame.new(flat(body.Position) + away + Vector3.new(0, 450, 0)))
 return false
 end
 end
