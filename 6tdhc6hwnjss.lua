@@ -2845,6 +2845,12 @@ Sail.Status = "Sailing to a Sea Lair"
 VoidRuntime.Helm.Go(boat, Sail.InBounds(dungeon.Position))
 return true
 end
+local lair, kind = Sail.FarLair(root.Position)
+if lair and not Sail.LairsEnough then
+Sail.Status = "Sailing to a Lair in sight (" .. kind .. ")"
+VoidRuntime.Helm.Go(boat, Sail.InBounds(lair))
+return true
+end
 for _, detour in ipairs(DETOURS) do
 local seen = (not _G.FindMirage or MIRAGE_FIGHTS[detour.flag]) and _G[detour.flag] and Sail.Far(detour.names, function(position)
 local spot = tostring(position)
@@ -3346,6 +3352,24 @@ end
 local KINDS = {
 Skyward = "Eagle (Skyward)", Burning = "Burning", NorthDragon = "North Dragon", Demonic = "Demonic", Venom = "Venom", Crystal = "Crystal", Pain = "Pain"
 }
+local seenLairs = {}
+function Sail.FarLair(from)
+local records = _G.SeaDungeon and not _G.FindMirage and replicated:FindFirstChild("SeaImposters")
+local best, bestDistance, bestKind
+for _, record in ipairs(records and records:GetChildren() or {}) do
+local kind, pivot = record:GetAttribute("RiftKind"), record:GetAttribute("Pivot")
+local title = kind and KINDS[kind] or kind
+if kind and typeof(pivot) == "CFrame" and record:GetAttribute("DemonicStage") ~= "Closed" and (not KINDS[kind] or not Sail.LairKinds or Sail.LairKinds[title]) then
+local distance = (flat(pivot.Position) - flat(from)).Magnitude
+if distance < 1500 then
+seenLairs[record] = true
+elseif not seenLairs[record] and distance <= (Sail.LairDistance or math.huge) and (not best or distance < bestDistance) then
+best, bestDistance, bestKind = pivot.Position, distance, title
+end
+end
+end
+return best, bestKind
+end
 Sail.LairKindNames = { "Eagle (Skyward)", "Burning", "North Dragon", "Demonic", "Venom", "Crystal", "Pain" }
 Sail.LairsDone = 0
 local function announce(text)
