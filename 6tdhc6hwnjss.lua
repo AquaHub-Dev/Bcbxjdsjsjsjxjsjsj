@@ -4134,6 +4134,7 @@ local function visit(entrance)
 local called = false
 local radius = math.max(entrance:GetAttribute("IslandRadius") * 1.5, 600)
 local quietSince = os.clock()
+local arrivedAt = quietSince
 while _G.SeaDungeon and VoidRuntime.Active ~= false and entrance.Parent and not Sail.Paused and rootPart() do
 if insideCave() then
 left[entrance] = true
@@ -4158,6 +4159,14 @@ if island and island:GetAttribute("DemonicStage") == "Closed" then
 Sail.Status = "This Lair is already closed"
 left[entrance] = true
 return
+end
+if not island and os.clock() - arrivedAt < 120 then
+local out = flat(rootPart().Position) - flat(entrance.Position)
+quietSince = os.clock()
+Sail.Status = "Waiting beside the Lair until its island appears"
+_tp(CFrame.new(flat(entrance.Position) + (out.Magnitude > 1 and out.Unit or Vector3.xAxis) * radius + Vector3.new(0, 150, 0)))
+task.wait(0.5)
+continue
 end
 local copy = copyAt(entrance.Position, radius)
 local portal = not copy and openPortal(entrance.Position, radius)
