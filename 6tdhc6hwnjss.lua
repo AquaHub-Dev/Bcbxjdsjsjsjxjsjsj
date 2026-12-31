@@ -3659,7 +3659,7 @@ VoidRuntime.Glide.Release()
 return true
 end
 local function newLairMap()
-local Map = { cells = {}, blocked = {}, walls = {} }
+local Map = { cells = {}, blocked = {}, walls = {}, CLOSED = 100000 }
 local size, origin
 local filter = RaycastParams.new()
 filter.RespectCanCollide = true
@@ -3705,17 +3705,29 @@ local seen = Map.walls[key]
 if not seen or os.clock() - seen.at > 4 then
 filter.FilterDescendantsInstances = { workspace.Enemies, workspace.Characters, workspace:FindFirstChild("_WorldOrigin") }
 local from = Map.centre(a, 16)
-seen = { at = os.clock(), hit = workspace:Raycast(from, Map.centre(b, 16) - from, filter) ~= nil }
+local way = Map.centre(b, 16) - from
+local side = flat(way).Magnitude > 1 and flat(way).Unit:Cross(Vector3.yAxis) * size * 0.2 or Vector3.zero
+seen = { at = os.clock(), hit = true }
+for _, shift in ipairs({ Vector3.zero, side, -side }) do
+local hit = workspace:Raycast(from + shift, way, filter)
+if not hit then
+seen.hit = false
+elseif hit.Instance:FindFirstAncestor("BossDoor") then
+seen.hit, seen.door = true, true
+break
+end
+end
 Map.walls[key] = seen
 end
-return seen.hit
+return seen.hit, seen.door
 end
 local function cost(a, b)
 local price = 1 + (Map.blocked[a.key .. "|" .. b.key] or 0)
 if a.level ~= b.level then
 price = price + 5
-elseif a.section ~= b.section and a.loaded and b.loaded and walled(a, b) then
-price = price + 25
+elseif a.section ~= b.section and a.loaded and b.loaded then
+local wall, door = walled(a, b)
+price = price + (door and Map.CLOSED or wall and 1000 or 0)
 end
 return price
 end
@@ -3784,7 +3796,7 @@ elseif remaining < leg.best - 8 then
 leg.best, leg.at = remaining, os.clock()
 elseif os.clock() - leg.at > 3 then
 local key = here.key .. "|" .. following.key
-Map.blocked[key] = (Map.blocked[key] or 0) + 30
+Map.blocked[key] = (Map.blocked[key] or 0) + 400
 plan, leg = {}, {}
 return middle
 end
@@ -3797,6 +3809,9 @@ if (offset - line * offset:Dot(line)).Magnitude > 30 then
 return middle + line * math.clamp(offset:Dot(line), -60, 60)
 end
 return there
+end
+function Map.size()
+return size or 153.6
 end
 function Map.count()
 local seen, all = 0, 0
@@ -3857,7 +3872,8 @@ Sail.LairStatus, Sail.Status = (ok and title .. ", " or "") .. text, "In a Lair:
 end
 local function wayTo(position, price)
 local straight = (position - rootPart().Position).Magnitude
-return straight < 160 and straight or (price[map.at(position).key] or 99) * 153.6
+local steps = price[map.at(position).key] or 9999
+return (straight < map.size() * 1.04 and steps < 1000) and straight or steps * map.size()
 end
 local function nearestEnemy(snapshot, price)
 local best, bestDistance
@@ -3876,7 +3892,7 @@ end
 local function nextCell(price, again)
 local best
 for key, cell in pairs(map.cells) do
-if not visited[key] and price[key] and price[key] < 20 and (again or not cell.explored) and cell.kind ~= "Arena" and cell.kind ~= "Landing"
+if not visited[key] and price[key] and price[key] < (again and map.CLOSED or 1000) and (again or not cell.explored) and cell.kind ~= "Arena" and cell.kind ~= "Landing"
 and (not best or price[key] < price[best.key]) then
 best = cell
 end
@@ -3984,8 +4000,8 @@ local enemy, distance
 if fighting then
 enemy, distance = nearestEnemy(snapshot, price)
 end
-local cell = view.phase == "Keys" and needed > 0 and (not enemy or distance > 300) and nextCell(price)
-if cell and (not enemy or price[cell.key] * 153.6 <= distance) then
+local cell = view.phase == "Keys" and needed > 0 and (not enemy or distance > map.size() * 2) and nextCell(price)
+if cell and (not enemy or price[cell.key] * map.size() <= distance) then
 say("looking through the rooms")
 Glide.Fly(map.centre(cell), function()
 local near = rootPart()
@@ -4002,7 +4018,7 @@ say(("fighting %s, %d%%"):format(enemy.Name, humanoid.Health / math.max(humanoid
 if _G.LairTransform == "Whole Lair" then
 VoidRuntime.Transform()
 end
-Glide.Kill(enemy, isOn, distance < 160 and 4 or 1)
+Glide.Kill(enemy, isOn, distance < map.size() * 1.04 and 4 or 1)
 return
 end
 local spawner, spawnerAt
