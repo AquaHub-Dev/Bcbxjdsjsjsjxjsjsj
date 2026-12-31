@@ -25893,6 +25893,12 @@ _G.SeaDungeon, Sail.LairForShards = handle ~= nil and handle:Get() == true, fals
 end
 local searching = (_G.FindLair or shards) and not Sail.LairsEnough and not Sail.AtDungeon
 local meat = _G.ChefMeat and _G.ChefCook and chef and chef.WantMeat
+if meat and not _G.SeaAnimals then
+_G.SeaAnimals, Sail.HuntForMeat = true, true
+elseif not meat and Sail.HuntForMeat then
+local handle = VoidRuntime.Window and VoidRuntime.Window.Flags.Auto_Sea_Animals
+_G.SeaAnimals, Sail.HuntForMeat = handle ~= nil and handle:Get() == true, false
+end
 if (_G.SailBoats or searching or meat) and not _G.FindMirage and not VoidRuntime.Sail.Fighting and not VoidRuntime.Sail.Visiting and not VoidRuntime.Sail.Paused then
 pcall(function()
 if searching or meat then
@@ -28550,6 +28556,11 @@ return
 end
 local answer, count = subclass():VisitTeacher("Chef")
 Chef.NextVisit = os.clock() + 60
+if not answer then
+Chef.NextVisit = os.clock() + 3
+Chef.Status = "Asking the trainer again"
+return
+end
 if answer == "Locked" then
 Chef.Status = "The trainer wants another subclass first (Shipwright)"
 elseif answer == "Offer" then
