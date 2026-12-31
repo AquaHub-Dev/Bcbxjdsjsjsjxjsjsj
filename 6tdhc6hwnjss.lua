@@ -2810,6 +2810,15 @@ end
 end
 end
 end
+for _, location in ipairs(workspace._WorldOrigin.Locations:GetChildren()) do
+if not _G.SeaBeast1 and location:IsA("BasePart") and location.Name:find("^Rumbling Waters") then
+local range = (location:GetAttribute("IslandRadius") or 1000) + 1200
+local away = flat(position) - flat(location.Position)
+if away.Magnitude < range then
+push = push + (away.Magnitude > 1 and away.Unit or Vector3.xAxis) * 2 * (1 - away.Magnitude / range)
+end
+end
+end
 for _, model in ipairs(Sail.LeftAloneShips()) do
 local part = Sail.AimPart(model)
 local away = part and flat(position) - flat(part.Position)
