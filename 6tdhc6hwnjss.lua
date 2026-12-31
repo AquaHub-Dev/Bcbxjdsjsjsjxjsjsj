@@ -4467,7 +4467,7 @@ spawn(function()
 (function()
 while task.wait() do
 pcall(function()
-if not VoidRuntime.Helm.Busy() and not VoidRuntime.Glide.Holding() and (_G.RequestEntranceTravel or (os.clock() < (VoidRuntime.NavHoldUntil or 0)) or _G.Auto_StartRaid or _G.SailBoat_Hydra or _G.WardenBoss or _G.AutoFactory or _G.HighestMirage or _G.HCM or _G.PGB or _G.GhostShip or _G.Leviathan1 or _G.UPGDrago or _G.Complete_Trials or _G.TpDrago_Prehis or _G.BuyDrago or _G.AutoFireFlowers or _G.DT_Uzoth or _G.AutoBerry or _G.Prefully or _G.FullPrehistoric or _G.Prehis_Find or _G.Prehis_Skills or _G.Prehis_DB or _G.Prehis_DE or _G.FarmBlazeEM or _G.Dojoo or _G.CollectPresent or _G.AutoLawKak or _G.TpLab or _G.AutoPhoenixF or _G.AutoFarmChest or _G.AutoHytHallow or _G.LongsWord or _G.BlackSpikey or _G.AutoHolyTorch or _G.TrainDrago or _G.AutoSaber or _G.FarmMastery_Dev or _G.CitizenQuest or _G.AutoEctoplasm or _G.KeysRen or _G.Auto_Rainbow_Haki or _G.obsFarm or _G.AutoBigmom or _G.Doughv2 or _G.AuraBoss or _G.Raiding or _G.Auto_Cavender or _G.TpPly or _G.Bartilo_Quest or _G.Level or _G.FarmEliteHunt or _G.AutoZou or _G.AutoFarm_Bone or getgenv().AutoMaterial or _G.CraftVM or _G.FrozenTP or _G.TPDoor or _G.AcientOne or _G.AutoFarmNear or _G.AutoRaidCastle or _G.DarkBladev3 or _G.AutoFarmRaid or _G.Auto_Cake_Prince or _G.Addealer or _G.TPNpc or _G.TwinHook or _G.FindMirage or _G.FarmChestM or _G.Shark or _G.TerrorShark or _G.Piranha or _G.MobCrew or _G.SeaBeast1 or _G.FishBoat or _G.SeaDungeon or _G.SeaAnimals or _G.TreasureIsland or _G.AutoPole or _G.AutoPoleV2 or _G.Auto_SuperHuman or _G.AutoDeathStep or _G.Auto_SharkMan_Karate or _G.Auto_Electric_Claw or _G.AutoDragonTalon or _G.Auto_Def_DarkCoat or _G.Auto_God_Human or _G.Auto_Tushita or _G.AutoMatSoul or _G.AutoKenVTWO or _G.AutoSerpentBow or _G.AutoFMon or _G.Auto_Soul_Guitar or _G.TPGEAR or _G.AutoSaw or _G.AutoTridentW2 or _G.AutoEvoRace or _G.AutoGetQuestBounty or _G.MarinesCoat or _G.TravelDres or _G.Defeating or _G.DummyMan or _G.Auto_Yama or _G.Auto_SwanGG or _G.SwanCoat or _G.AutoEcBoss or _G.Auto_Mink or _G.Auto_Human or _G.Auto_Skypiea or _G.Auto_Fish or _G.CDK_TS or _G.CDK_YM or _G.CDK or _G.AutoFarmGodChalice or _G.AutoFistDarkness or _G.AutoMiror or _G.Teleport or _G.AutoKilo or _G.AutoGetUsoap or _G.Praying or _G.TryLucky or _G.AutoColShad or _G.AutoShad or _G.AutoUnHaki or _G.Auto_DonAcces or _G.AutoRipIngay or _G.DragoV3 or _G.DragoV1 or _G.SailBoats or _G.FindLair or NextIs or _G.FarmGodChalice or _G.IceBossRen or senth or senth2 or _G.Lvthan or _G.beasthunter or _G.DangerLV or _G.Relic123 or _G.tweenKitsune or _G.Collect_Ember or _G.AutofindKitIs or _G.snaguine or _G.TwFruits or _G.tweenKitShrine or _G.Tp_LgS or _G.Tp_MasterA or _G.tweenShrine or _G.FullKitsune or _G.Trade_Ember or _G.FarmPlanks or _G.FarmMastery_G or _G.FarmMastery_AllG or _G.FarmMastery_S or _G.FarmBoss or _G.AutoFarmAllBoss or _G.AutoFishSlap or _G.FarmTyrant or _G.FarmPhaBinh or _G.AutoSpawnCP or _G.AutoBerryH or _G.AutoChestBP or _G.FarmEliteHop or _G.AutoHop_Dough or _G.AutoDoughKing or _G.AutoAttackDoughKing or _G.StartEvent or _G.AutoMysticIsland or _G.AutoPlayerHunter or _G.SafeMode or _G.AutoKillMob or _G.AutoStartPrehistoric or _G.AutoUnHaki or _G.AutoAttackRipIndra or _G.AutoFarmIsland or _G.AutoFarmDungeon or _G.AutoTP_Gift or _G.AutoTPGift or _G.AutoTPAndCollect or _G.MasterAutoLevel or _G.AutoJoinDungeon) then
+if not VoidRuntime.Helm.Busy() and not VoidRuntime.Glide.Holding() and not VoidRuntime.Repairing and (_G.RequestEntranceTravel or (os.clock() < (VoidRuntime.NavHoldUntil or 0)) or _G.Auto_StartRaid or _G.SailBoat_Hydra or _G.WardenBoss or _G.AutoFactory or _G.HighestMirage or _G.HCM or _G.PGB or _G.GhostShip or _G.Leviathan1 or _G.UPGDrago or _G.Complete_Trials or _G.TpDrago_Prehis or _G.BuyDrago or _G.AutoFireFlowers or _G.DT_Uzoth or _G.AutoBerry or _G.Prefully or _G.FullPrehistoric or _G.Prehis_Find or _G.Prehis_Skills or _G.Prehis_DB or _G.Prehis_DE or _G.FarmBlazeEM or _G.Dojoo or _G.CollectPresent or _G.AutoLawKak or _G.TpLab or _G.AutoPhoenixF or _G.AutoFarmChest or _G.AutoHytHallow or _G.LongsWord or _G.BlackSpikey or _G.AutoHolyTorch or _G.TrainDrago or _G.AutoSaber or _G.FarmMastery_Dev or _G.CitizenQuest or _G.AutoEctoplasm or _G.KeysRen or _G.Auto_Rainbow_Haki or _G.obsFarm or _G.AutoBigmom or _G.Doughv2 or _G.AuraBoss or _G.Raiding or _G.Auto_Cavender or _G.TpPly or _G.Bartilo_Quest or _G.Level or _G.FarmEliteHunt or _G.AutoZou or _G.AutoFarm_Bone or getgenv().AutoMaterial or _G.CraftVM or _G.FrozenTP or _G.TPDoor or _G.AcientOne or _G.AutoFarmNear or _G.AutoRaidCastle or _G.DarkBladev3 or _G.AutoFarmRaid or _G.Auto_Cake_Prince or _G.Addealer or _G.TPNpc or _G.TwinHook or _G.FindMirage or _G.FarmChestM or _G.Shark or _G.TerrorShark or _G.Piranha or _G.MobCrew or _G.SeaBeast1 or _G.FishBoat or _G.SeaDungeon or _G.SeaAnimals or _G.TreasureIsland or _G.AutoPole or _G.AutoPoleV2 or _G.Auto_SuperHuman or _G.AutoDeathStep or _G.Auto_SharkMan_Karate or _G.Auto_Electric_Claw or _G.AutoDragonTalon or _G.Auto_Def_DarkCoat or _G.Auto_God_Human or _G.Auto_Tushita or _G.AutoMatSoul or _G.AutoKenVTWO or _G.AutoSerpentBow or _G.AutoFMon or _G.Auto_Soul_Guitar or _G.TPGEAR or _G.AutoSaw or _G.AutoTridentW2 or _G.AutoEvoRace or _G.AutoGetQuestBounty or _G.MarinesCoat or _G.TravelDres or _G.Defeating or _G.DummyMan or _G.Auto_Yama or _G.Auto_SwanGG or _G.SwanCoat or _G.AutoEcBoss or _G.Auto_Mink or _G.Auto_Human or _G.Auto_Skypiea or _G.Auto_Fish or _G.CDK_TS or _G.CDK_YM or _G.CDK or _G.AutoFarmGodChalice or _G.AutoFistDarkness or _G.AutoMiror or _G.Teleport or _G.AutoKilo or _G.AutoGetUsoap or _G.Praying or _G.TryLucky or _G.AutoColShad or _G.AutoShad or _G.AutoUnHaki or _G.Auto_DonAcces or _G.AutoRipIngay or _G.DragoV3 or _G.DragoV1 or _G.SailBoats or _G.FindLair or NextIs or _G.FarmGodChalice or _G.IceBossRen or senth or senth2 or _G.Lvthan or _G.beasthunter or _G.DangerLV or _G.Relic123 or _G.tweenKitsune or _G.Collect_Ember or _G.AutofindKitIs or _G.snaguine or _G.TwFruits or _G.tweenKitShrine or _G.Tp_LgS or _G.Tp_MasterA or _G.tweenShrine or _G.FullKitsune or _G.Trade_Ember or _G.FarmPlanks or _G.FarmMastery_G or _G.FarmMastery_AllG or _G.FarmMastery_S or _G.FarmBoss or _G.AutoFarmAllBoss or _G.AutoFishSlap or _G.FarmTyrant or _G.FarmPhaBinh or _G.AutoSpawnCP or _G.AutoBerryH or _G.AutoChestBP or _G.FarmEliteHop or _G.AutoHop_Dough or _G.AutoDoughKing or _G.AutoAttackDoughKing or _G.StartEvent or _G.AutoMysticIsland or _G.AutoPlayerHunter or _G.SafeMode or _G.AutoKillMob or _G.AutoStartPrehistoric or _G.AutoUnHaki or _G.AutoAttackRipIndra or _G.AutoFarmIsland or _G.AutoFarmDungeon or _G.AutoTP_Gift or _G.AutoTPGift or _G.AutoTPAndCollect or _G.MasterAutoLevel or _G.AutoJoinDungeon) then
 shouldTween = true
 if not plr.Character.HumanoidRootPart:FindFirstChild("BodyClip") then
 local BodyVelocity = Instance.new("BodyVelocity")
@@ -26469,13 +26469,19 @@ end
 local filter = RaycastParams.new()
 filter.FilterType = Enum.RaycastFilterType.Include
 filter.FilterDescendantsInstances = { boat }
+filter.RespectCanCollide = true
 Sail.Visiting = true
+VoidRuntime.Repairing = true
 local ok, err = pcall(function()
 humanoid.Sit = false
 task.wait(0.5)
 local deck
-for _, offset in ipairs({ 6, -6, 14, -14 }) do
-deck = deck or workspace:Raycast((seat.CFrame * CFrame.new(0, 12, offset)).Position, Vector3.new(0, -40, 0), filter)
+local still = os.clock() + 6
+while seat.AssemblyLinearVelocity.Magnitude > 5 and os.clock() < still do
+task.wait(0.2)
+end
+for _, offset in ipairs({ 10, 14, 6, 18 }) do
+deck = deck or workspace:Raycast((seat.CFrame * CFrame.new(0, 8, offset)).Position, Vector3.new(0, -20, 0), filter)
 end
 if not deck then
 return
@@ -26487,8 +26493,13 @@ Glide.Release()
 local hammer = hammerOf(plr.Character)
 if not hammer then
 local given, why = subclass:UseSubclass({ Action = "RequestHammer" })
-task.wait(1)
+for _ = 1, 16 do
 hammer = hammerOf(plr.Character)
+if hammer and hammer:FindFirstChild("M1UP") then
+break
+end
+task.wait(0.25)
+end
 if not hammer then
 VoidRuntime.RepairStatus = "No hammer: " .. tostring(why or given)
 return
@@ -26499,12 +26510,14 @@ humanoid:EquipTool(hammer)
 task.wait(0.6)
 end
 local before, deadline = health.Value, os.clock() + 40
-while _G.RepairShip and os.clock() < deadline and health.Parent and health.Value < full and hammer.Parent == plr.Character and not Sail.Target(true) and not Sail.DodgePoint(seat.Position) do
+while _G.RepairShip and os.clock() < deadline and hammer:FindFirstChild("M1Down") and hammer:FindFirstChild("M1UP") and health.Parent and health.Value < full and hammer.Parent == plr.Character and not Sail.Target(true) and not Sail.DodgePoint(seat.Position) do
 local start = health.Value
 hammer.M1Down:FireServer("Default")
 task.wait((hammer:GetAttribute("RepairSpeed") or 2) + 0.4)
+if hammer:FindFirstChild("M1UP") then
 hammer.M1UP:FireServer()
-task.wait(0.4)
+end
+task.wait(0.8)
 if health.Value <= start then
 break
 end
@@ -26515,6 +26528,7 @@ subclass:UseSubclass({ Action = "RequestHammer" })
 end
 end)
 Sail.Visiting = false
+VoidRuntime.Repairing = false
 if not ok then
 VoidRuntime.LastError = "Repair: " .. tostring(err)
 end
