@@ -999,6 +999,34 @@ if not waitFor(4, function() return Tower.Active or not inArena() end) then leav
 end,
 },
 { "Placing packs", function() return F("AutoPlace") and placeAgain < os.clock() and not inArena() and #bagPacks() > 0 end, placeAll },
+{
+"Treadmill upgrade",
+function()
+if not F("UpTreadmill") or inArena() or (Hub.UpgradeAgain or 0) > os.clock() then return false end
+local price = TreadmillConfig.GetPriceForNextLevel(data("TreadmillLevel"))
+return price ~= nil and (tonumber(data("Cash")) or 0) >= price
+end,
+function()
+Hub.Busy = "Upgrading the treadmill"
+Hub.UpgradeAgain = os.clock() + 1
+local place = TreadmillUtil.GetPlacement(LP.UserId)
+local button = place and place:FindFirstChild("TreadmillUpgrade")
+if not button then return end
+local spot = button:GetPivot().Position
+if flat(spot, root().Position) > TreadmillConfig.Upgrade.InteractionDistanceStuds - 4 then
+if outside() and not goHome() then return end
+glide(spot, nil, 10)
+end
+local answer = ask("Treadmill", "Upgrade", {})
+if worked(answer) then
+count("TreadmillUps")
+log("Treadmill upgraded")
+else
+Hub.UpgradeAgain = os.clock() + 15
+Hub.UpgradeNote = reason(answer)
+end
+end,
+},
 { "Christmas gifts", function() return F("AutoGifts") and not inArena() and not night() and nextGift() ~= nil end, function() takeGift(nextGift()) end },
 {
 "Work",
@@ -1359,13 +1387,6 @@ end)
 end
 local function cash() return tonumber(data("Cash")) or 0 end
 loop(2, function()
-if F("UpTreadmill") then
-local price = TreadmillConfig.GetPriceForNextLevel(data("TreadmillLevel"))
-if price and cash() >= price and worked(ask("Treadmill", "Upgrade", {})) then
-log("Treadmill upgraded")
-task.wait(1)
-end
-end
 if F("UpBase") then
 local price = BaseUpgradeConfig.GetPriceForNextLevel(data("BaseUpgradeLevel"))
 if price and cash() >= price and worked(ask("BaseUpgrade", "Purchase", {})) then
