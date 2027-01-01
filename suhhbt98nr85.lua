@@ -546,7 +546,7 @@ local skip = {}
 local function stageAllowed(stage)
 local picks = setOf(F("Stages"))
 if next(picks) then return picks[stage.Label] == true end
-return (tonumber(data("Speed")) or 0) >= stage.Speed
+return stage == STAGES[1] or (tonumber(data("Speed")) or 0) >= stage.Speed
 end
 local function packInfo(model)
 local info = PacksConfig.Get(model.Name)
@@ -948,7 +948,7 @@ return stealTarget() ~= nil
 elseif name == "Tower" then
 return F("AutoTower") == true and (Hub.TowerAgain or 0) < os.clock() and #units() > 0
 end
-return F("AutoTreadmill") == true
+return F("AutoTreadmill") == true and TreadmillUtil.GetMachine(LP.UserId) ~= nil
 end
 local function jobTime(name) return ((name == "Steal" and F("StealMinutes") or name == "Tower" and F("TowerMinutes") or F("TrainMinutes")) or 5) * 60 end
 local rotation = { Name = nil, Until = 0 }
@@ -1500,25 +1500,6 @@ local CODES = {
 "LetItSnow",
 "DragonBolls",
 "KrampusIsHere",
-"EuiNyxTeerMVP",
-"HellsParadise",
-"HolyGrades",
-"FallenAngel",
-"LotusGifts",
-"DragonWish",
-"UPDATE6",
-"Richy",
-"SorrySaap",
-"TripleSpeed",
-"GoodGrades",
-"CraftTime",
-"SantaLuck",
-"GoodTraits",
-"DivinityGift",
-"UPDATE5",
-"DugeonSummon",
-"GemsPlease",
-"RichAgain",
 }
 local function redeemCodes()
 local used = data("RedeemedCodes") or {}
