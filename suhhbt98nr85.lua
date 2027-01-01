@@ -85,12 +85,10 @@ FightBox:CreateToggle({ Name = "Auto Replay", Flag = "Replay", CurrentValue = tr
 FightBox:CreateToggle({ Name = "Auto Treadmill", Flag = "Treadmill", CurrentValue = true, Desc = "Trains your speed while they fight" })
 FightBox:CreateToggle({ Name = "Auto Dungeon Potions", Flag = "Potions", Desc = "Drinks gem, drop and speed potions" })
 local globeLuck = nil
-for _, raid in ipairs(config("RaidMenuConfig").Raids) do
-if raid.PlaceId == game.PlaceId then
+if Configs:FindFirstChild("RaidChestConfig") then -- only raid places have it
 globeLuck = {}
-for _, globe in ipairs(raid.Chests or {}) do
+for _, globe in ipairs(config("RaidChestConfig").Chests) do
 globeLuck[globe.Look] = globe.Luck
-end
 end
 end
 if globeLuck then
