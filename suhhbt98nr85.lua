@@ -84,6 +84,19 @@ FightBox:CreateToggle({ Name = "Auto Ult", Flag = "Ult", CurrentValue = true, De
 FightBox:CreateToggle({ Name = "Auto Replay", Flag = "Replay", CurrentValue = true, Desc = "Starts again when a run ends" })
 FightBox:CreateToggle({ Name = "Auto Treadmill", Flag = "Treadmill", CurrentValue = true, Desc = "Trains your speed while they fight" })
 FightBox:CreateToggle({ Name = "Auto Dungeon Potions", Flag = "Potions", Desc = "Drinks gem, drop and speed potions" })
+local globeLuck = nil
+for _, raid in ipairs(config("RaidMenuConfig").Raids) do
+if raid.PlaceId == game.PlaceId then
+globeLuck = {}
+for _, globe in ipairs(raid.Chests or {}) do
+globeLuck[globe.Look] = globe.Luck
+end
+end
+end
+if globeLuck then
+FightBox:CreateToggle({ Name = "Auto Attack", Flag = "Swing", Desc = "You fight too. This pauses the treadmill" })
+FightBox:CreateToggle({ Name = "Auto Open Chests", Flag = "Globes", CurrentValue = true, Desc = "Opens the best chest after a wave" })
+end
 FightBox:CreateToggle({ Name = "Leave At A Wave", Flag = "LeaveOn", Desc = "Goes home when you reach it" })
 FightBox:CreateSlider({ Name = "Wave", Flag = "LeaveWave", Range = { 5, 200 }, Increment = 5, CurrentValue = 50, DependsOn = "LeaveOn" })
 FightBox:CreateButton({ Name = "Leave Dungeon", Style = "Danger", Callback = leave })
@@ -109,6 +122,7 @@ ScriptBox:CreateButton({ Name = "Unload", Style = "Danger", Callback = function(
 LookPage:CreateThemeManager({ Name = "Look", Side = "Left" })
 LookPage:CreateConfigManager({ Name = "Configs", Side = "Right" })
 local left = 0
+local foes, foesAt, globesOut, walking = {}, 0, false, false
 local listen = Remotes.Get("Towers", "Event"):Connect(function(event)
 if type(event) ~= "table" then return end
 if event.Kind == "WaveStart" then
@@ -120,6 +134,14 @@ elseif event.Kind == "Reward" then
 log(tostring(event.Name) .. " x" .. tostring(event.Amount or 1) .. " (" .. tostring(event.Rarity) .. ")")
 elseif event.Kind == "Defeat" or event.Kind == "Ended" then
 log("The run ended on wave " .. Hub.Wave)
+globesOut = false
+elseif event.Kind == "RaidChests" then
+globesOut = true
+elseif event.Kind == "RaidChestsEnd" then
+globesOut = false
+elseif event.Kind == "RaidChestOpened" and event.Won then
+local won = event.Won
+log("Chest: " .. tostring(type(won) == "table" and (won.DisplayName or won.Name) or won))
 end
 end)
 if listen then table.insert(Hub.Conns, listen) end
@@ -154,7 +176,7 @@ if (LP:GetAttribute("Dungeon" .. name) == true) ~= (on(flag) == true) then tower
 end
 local body = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
 local running = LP:GetAttribute(TreadmillAttribute) ~= nil
-if on("Treadmill") and not running and body and PlayerData.Get("TreadmillLevel") then
+if on("Treadmill") and not running and not walking and not (globeLuck and on("Swing")) and body and PlayerData.Get("TreadmillLevel") then
 local rules = RaycastParams.new()
 rules.FilterDescendantsInstances = { LP.Character }
 local ahead = body.Position + body.CFrame.LookVector * 10
@@ -164,6 +186,99 @@ elseif running and not on("Treadmill") then
 tower("Treadmill")
 end
 end)
+if globeLuck then
+listen = Remotes.Get("Towers", "State"):Connect(function(raw)
+if typeof(raw) ~= "buffer" or buffer.len(raw) % 12 ~= 0 then return end
+local live = {}
+for at = 0, buffer.len(raw) - 12, 12 do -- 12 bytes each: id, x, z, turn. Ids above 100 are enemies
+local id = buffer.readu16(raw, at)
+if id > 100 then live[id] = Vector3.new(buffer.readf32(raw, at + 2), 0, buffer.readf32(raw, at + 6)) end
+end
+foes, foesAt = live, os.clock()
+end)
+if listen then table.insert(Hub.Conns, listen) end
+local function me()
+local c = LP.Character
+local h, r = c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
+if h and r and h.Health > 0 then return h, r end
+return nil
+end
+local function gap(r, spot) return Vector2.new(r.Position.X - spot.X, r.Position.Z - spot.Z).Magnitude end
+local function leaveTreadmill()
+if LP:GetAttribute(TreadmillAttribute) == nil then return end
+tower("Treadmill")
+task.wait(0.6)
+end
+local function walkTo(where, reach, seconds)
+local deadline = os.clock() + seconds
+while Hub.Running and os.clock() < deadline do
+local h, r = me()
+local spot = where()
+if not (h and spot) then return false end
+if gap(r, spot) <= reach then return true end
+h:MoveTo(Vector3.new(spot.X, r.Position.Y, spot.Z))
+task.wait(0.1)
+end
+return false
+end
+loop(0.15, function()
+if not on("Swing") or globesOut or os.clock() - foesAt > 2 then return end
+local h, r = me()
+if not h then return end
+local near, best
+for id, spot in pairs(foes) do
+local far = gap(r, spot)
+if not best or far < best then
+near, best = id, far
+end
+end
+if not near then return end
+leaveTreadmill()
+if not walkTo(function() return foes[near] end, 7, 2) then return end
+local tool = LP.Character:FindFirstChildOfClass("Tool")
+if not tool then
+local bag = LP:FindFirstChildOfClass("Backpack")
+tool = bag and bag:FindFirstChildOfClass("Tool")
+if not tool then return end
+h:EquipTool(tool)
+task.wait(0.3)
+end
+tool:Activate()
+Hub.Swings = (Hub.Swings or 0) + 1
+task.wait(0.1)
+tool:Deactivate()
+end)
+local tried = {}
+loop(0.5, function()
+if not globesOut then
+table.clear(tried)
+return
+end
+if not on("Globes") then return end
+local pick, luck
+for _, prompt in ipairs(workspace:GetDescendants()) do
+if prompt.Name == "RaidChestPrompt" and prompt:IsA("ProximityPrompt") and prompt.Enabled and not tried[prompt] then
+local worth = globeLuck[prompt:GetAttribute("ObjectRarity")] or 0
+if not pick or worth > luck then
+pick, luck = prompt, worth
+end
+end
+end
+local holder = pick and pick.Parent
+if not holder then return end
+tried[pick] = true
+walking = true
+leaveTreadmill()
+local spot = holder:IsA("Attachment") and holder.WorldPosition or holder:IsA("PVInstance") and holder:GetPivot().Position
+if spot and walkTo(function() return spot end, math.max(pick.MaxActivationDistance - 4, 4), 12) then
+pick:InputHoldBegin()
+task.wait(pick.HoldDuration + 0.3)
+pick:InputHoldEnd()
+task.wait(0.5)
+end
+walking = false
+end)
+end
 loop(20, function()
 if not on("Fight") then return end
 tower("SetAuto", true)
