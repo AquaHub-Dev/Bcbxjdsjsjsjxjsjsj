@@ -9101,7 +9101,7 @@ Workspace.Enemies
 local vector3 = v753 and Vector3.new(v753.X, math.max(v753.Y, v751), v753.Z)
 local attribute = Tool:GetAttribute("State")
 local attribute2 = Tool:GetAttribute("ServerState")
-if vector3 and (attribute == "ReeledIn" or attribute2 == "ReeledIn") then
+if vector3 and attribute2 ~= "Biting" and (attribute2 == "ReeledIn" or (attribute2 == nil and attribute == "ReeledIn")) then
 FishingRequest:InvokeServer("StartCasting")
 task.wait()
 FishingRequest:InvokeServer("CastLineAtLocation", vector3, 100, true)
