@@ -5317,6 +5317,13 @@ local function splitName(entry)
 local id, name = entry:match("^(.-)=(.+)$")
 return id or entry, name
 end
+local function breathe()
+local now = os.clock()
+if now - (VoidRuntime.Stamp or 0) > 0.05 then
+task.wait()
+VoidRuntime.Stamp = os.clock()
+end
+end
 local SHORT = {['Hold Skills For (seconds)']='Skill Hold Seconds',['Switch Weapon At Health %']='Weapon Swap HP %',['Give Trevor A Fruit (cheapest over 1M)']='Give Trevor A Fruit',['Distance Before Turning (studs)']='Turn Distance',['New Boat Below Health %']='New Boat HP %',['Candy Farm (chimneys + gift boxes)']='Candy Farm',['Auto Christmas Event (everything below)']='Auto Christmas',['Open Or Store Presents In The Backpack']='Handle Presents',['Times Per Thing (0 = no limit)']='Buys Per Item',['Auto Find Lair (buys a boat and sails)']='Auto Find Lair',['Max Distance (studs, 60,000 = any)']='Max Distance',['Stop After Lairs (0 = never)']='Stop After Lairs',['Transform In Lairs (needs a fruit that transforms)']='Transform In Lairs',['Kill The Boss With The Fruit (last 14%)']='Fruit Finishes Boss',['Take Bags And Plants On The Way']='Pick Up Loot',['Lair Messages (screen + your Discord webhook)']='Lair Messages',['Fight Again At Health %']='Fight Again HP %',['Auto Salvage (never worn, locked, Mythical)']='Auto Salvage',['Auto Get Chef Class (3,000 Fragments)']='Auto Chef Class',['Auto Dojo Trainer (not Orange / Blue belt)']='Auto Dojo Trainer',['Discord Webhook']='Webhook',}
 local OPTION = {["Accept_Allies"]=true,["Accept_Quests"]=true,["Accept_Quests_Bone"]=true,["Accept_Quests_Cake"]=true,["Accept_Rainbow_Quest_Faster"]=true,["Aim_FOV_Circle"]=true,["Alert_Fruit"]=true,["Alert_Krampus"]=true,["Alert_Sword"]=true,["Anti_AFK"]=true,["Auto_Anti_-_Admin_Join_Server"]=true,["Auto_Set_Spawn_Point"]=true,["Auto_Close_Dialogue"]=true,["Auto_Dungeon_Card"]=true,["Auto_Dungeon_Exit"]=true,["Auto_Rejoin"]=true,["Auto_Select_Dungeon_Chip"]=true,["Berry_Every_Island"]=true,["Black_Screen_Always"]=true,["Black_Screen_Fight"]=true,["Disable_Chat_GUI"]=true,["Disable_Leader_Board_GUI"]=true,["Disable_Notify"]=true,["Dodge_Sea_Enemies"]=true,["Escape_Rough_Sea"]=true,["Factory_Hop"]=true,["FF_Auto_Store"]=true,["FF_Config_AutoLoad"]=true,["FF_Skip_Stored"]=true,["Get_Fruit_In_Inventory_Below_1M"]=true,["Give_Trevor_Fruit"]=true,["Hop_When_Gifts_Broken"]=true,["Ignore_Same_Teams"]=true,["Lair_Campfires"]=true,["Lair_Clear"]=true,["Lair_Dodge"]=true,["Lair_Fruit_Finish"]=true,["Lair_Join"]=true,["Lair_Messages"]=true,["Lair_Pick_Up"]=true,["Lair_Safe_Mode"]=true,["Lair_Seal"]=true,["Protect_Boat"]=true,["Remove_Death_&_Respawned_VFX"]=true,["Remove_Effects"]=true,["Remove_Fog"]=true,["Remove_Hit_VFX"]=true,["Replace_Damaged_Boat"]=true,["Reset_When_Boat_Lost"]=true,["Reset_When_Full"]=true,["Resume_After_Rejoin"]=true,["Sea_Beast_M1"]=true,["Sea_M1"]=true,["Secret_Quest_Hop"]=true,["Servers_Auto_Refresh"]=true,["Servers_Hide_Full"]=true,["Ship_All_Skills"]=true,["Skip_Ship_Raids"]=true,["Stop_Items"]=true,["TTK_Hop"]=true,["Tree_Farm_Lairs"]=true,["Turn_on_Time"]=true,["Candy_Exp_When_Out"]=true,["Christmas_Skills"]=true,["Auto_Turn_on_Buso"]=true,["Auto_Haki_Observation"]=true,["Bring_Mobs"]=true,["Fast_Attack"]=true,}
 local function openBox(place)
@@ -5419,6 +5426,47 @@ end
 local GroupboxHandle = {}
 GroupboxHandle.__index = GroupboxHandle
 VoidRuntime.OnByDefault = {}
+VoidRuntime.FullBright = function(enabled)
+local lighting = game:GetService("Lighting")
+VoidRuntime.BrightOn = enabled == true
+if not enabled then
+local old = VoidRuntime.BrightOld
+if old then
+lighting.Ambient, lighting.OutdoorAmbient, lighting.Brightness = old[1], old[2], old[3]
+VoidRuntime.BrightOld = nil
+end
+return
+end
+if VoidRuntime.BrightOld then return end
+VoidRuntime.BrightOld = { lighting.Ambient, lighting.OutdoorAmbient, lighting.Brightness }
+task.spawn(function()
+while VoidRuntime.BrightOn and VoidRuntime.Active do
+lighting.Ambient, lighting.OutdoorAmbient, lighting.Brightness = Color3.new(1, 1, 1), Color3.new(1, 1, 1), 2
+task.wait(0.5)
+end
+end)
+end
+VoidRuntime.Targets = {
+["Auto_Pole_V1"] = { "Thunder God" }, ["Auto_Saw_Sword"] = { "The Saw" }, ["Auto_Saber_Sword"] = { "Saber Expert" },
+["Auto_Warden_Sword"] = { "Chief Warden", "Vice Admiral" }, ["Auto_Bisento_V2"] = { "Greybeard" },
+["Auto_Rengoku_Sword"] = { "Awakened Ice Admiral" }, ["Auto_Key_Rengoku"] = { "Awakened Ice Admiral" },
+["Auto_Marine_Coat"] = { "Vice Admiral" }, ["Auto_Swan_Coat"] = { "Swan" }, ["Auto_Cybrog"] = { "Cyborg" },
+}
+VoidRuntime.NotHere = function(flag)
+local targets = VoidRuntime.Targets[flag]
+local world = workspace:FindFirstChild("_WorldOrigin")
+local spawns = world and world:FindFirstChild("EnemySpawns")
+if not targets or not spawns or #spawns:GetChildren() < 20 then return nil end
+local storage = game:GetService("ReplicatedStorage")
+local enemies = workspace:FindFirstChild("Enemies")
+for _, name in ipairs(targets) do
+if storage:FindFirstChild(name) or (enemies and enemies:FindFirstChild(name)) then return nil end
+for _, point in ipairs(spawns:GetChildren()) do
+if (point.Name:gsub("%s*%[.-%]", "")) == name then return nil end
+end
+end
+return table.concat(targets, " / ")
+end
 function GroupboxHandle:AddToggle(flag, opts)
 VoidRuntime.OnByDefault[flag] = opts.Default == true or nil
 local userCb = opts.Callback or function() end
@@ -5428,6 +5476,15 @@ Name         = place.name or (opts.Text or flag):gsub("^Esp ", ""),
 Flag         = flag,
 CurrentValue = opts.Default or false,
 Callback     = function(v, ...)
+local missing = v and VoidRuntime.NotHere(flag)
+if missing then
+Window:Notify({ Title = "Not in this sea", Content = missing .. " does not spawn here, so this stays off.", Duration = 5 })
+task.defer(function()
+local handle = Window.Flags[flag]
+if handle then handle:Set(false) end
+end)
+return
+end
 local ok, err = pcall(userCb, v, ...)
 if v == false then
 pcall(function() VoidRuntime.Nav.OnToggleOff() end)
@@ -5456,7 +5513,8 @@ CurrentOption = default,
 Multi         = opts.Multi == true,
 Callback     = opts.Callback or function() end,
 })
-if default ~= opts.Default and default ~= nil and opts.Callback then
+if default ~= nil and opts.Callback and (default ~= opts.Default or flag == "Select_Weapon"
+or flag == "Select_Mob" or flag == "Select_Fishing_Rod") then
 opts.Callback(default)
 end
 return element
@@ -5590,6 +5648,7 @@ local isHome = main.Name == "Home"
 local tab = isHome and Window.Home or Window:CreateTab({ Name = main.Name, Icon = main.Icon, Desc = main.Desc })
 _tabCache[main.Name] = setmetatable({ _tab = tab }, TabHandle)
 for _, sub in ipairs(main) do
+task.wait()
 local page = isHome and tab or tab:CreateSubTab({ Name = sub.Name, Icon = sub.Icon })
 _subCache[sub.Key or sub.Name] = setmetatable({ _tab = page }, TabHandle)
 buildBoxes(page, sub)
@@ -5652,6 +5711,7 @@ end
 table.sort(boxes, function(x, y) return x.LayoutOrder < y.LayoutOrder end)
 if boxes[2] then boxes[2].Parent = set.Right end
 end)
+while not VoidRuntime.Built do task.wait(0.2) end
 pcall(function() Window:LoadAutoload() end)
 pcall(function()
 local marker = "VantaHub_BloxFruits/look27.txt"
@@ -6251,7 +6311,7 @@ spawn(function()
 (function()
 while wait(_G.AutoFactory and Sec or 0.5) do
 pcall(function()
-if _G.AutoFactory then
+if _G.AutoFactory and World2 then
 local Core = GetConnectionEnemies("Core")
 if Core then
 (function()
@@ -9015,8 +9075,16 @@ if not HumanoidRootPart then
 return
 end
 local Tool = Character:FindFirstChildOfClass("Tool")
-if _G.SelectedRod and (not Tool or Tool.Name ~= _G.SelectedRod) then
-local _GSelectedRod = LocalPlayer.Backpack:FindFirstChild(_G.SelectedRod)
+local wanted = _G.SelectedRod
+if not wanted or not (LocalPlayer.Backpack:FindFirstChild(wanted) or Character:FindFirstChild(wanted)) then
+for _, holder in ipairs({ LocalPlayer.Backpack, Character }) do
+for _, item in ipairs(holder:GetChildren()) do
+if item:IsA("Tool") and item.Name:find(" Rod$") then wanted = item.Name end
+end
+end
+end
+if wanted and (not Tool or Tool.Name ~= wanted) then
+local _GSelectedRod = LocalPlayer.Backpack:FindFirstChild(wanted)
 if _GSelectedRod then
 Character.Humanoid:EquipTool(_GSelectedRod)
 Tool = _GSelectedRod
@@ -32915,6 +32983,7 @@ ColorCorrectionEffect.Name = "RTXColorCorrection"
 local ColorCorrectionEffect2 = Instance.new("ColorCorrectionEffect", game.Lighting)
 ColorCorrectionEffect2.Name = "RTXTint"
 OldAmbient = game.Lighting.Ambient
+OldFogEnd = game.Lighting.FogEnd
 OldBrightness = game.Lighting.Brightness
 OldColorShift_Top = game.Lighting.ColorShift_Top
 OldBrightnessc = ColorCorrectionEffect.Brightness
@@ -32958,7 +33027,12 @@ end
 if OldColorShift_Top then
 game.Lighting.ColorShift_Top = OldColorShift_Top
 end
-game.Lighting.FogEnd = 2500
+game.Lighting.FogEnd = OldFogEnd or game.Lighting.FogEnd
+task.delay(0.2, function()
+if _G.RTXMode then return end
+if OldAmbient then game.Lighting.Ambient = OldAmbient end
+if OldBrightness then game.Lighting.Brightness = OldBrightness end
+end)
 end)
 for _, child in pairs(game.Lighting:GetChildren()) do
 if child.Name == "RTXColorCorrection" or child.Name == "RTXTint" then
@@ -33546,7 +33620,7 @@ briggt1 = GRP_Misc_Configure_God:AddToggle("Turn_on_Full_Bright", {
 Text = "Turn on Full Bright",
 Default = false,
 Callback = function(p353)
-_G.SelectDN = p353
+VoidRuntime.FullBright(p353)
 end
 })
 DayN = GRP_Misc_Configure_God:AddDropdown("Select_Time", {
@@ -34308,3 +34382,4 @@ Description = "Loaded. The floating button hides and shows this menu.",
 Icon = "rbxassetid://101833678008843",
 Duration = 5
 })
+VoidRuntime.Built = true
