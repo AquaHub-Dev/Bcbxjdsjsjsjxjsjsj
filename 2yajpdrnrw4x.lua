@@ -4973,7 +4973,7 @@ Subtitle            = "Blox Fruits",
 ToggleUIKeybind     = "RightShift",
 OpenAnimation       = "Liquid metal",
 ConfigurationSaving = { Enabled = true, FolderName = "VantaHub_BloxFruits" },
-Home                = { Welcome = "Welcome back" },
+Home                = { Welcome = "Welcome back", Discord = "https://discord.gg/YRvdhnKfpA" },
 ToggleButton        = { Platform = "Both", Size = 56 },
 Backdrop            = false,
 })
